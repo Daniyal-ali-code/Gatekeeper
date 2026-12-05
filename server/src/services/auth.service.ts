@@ -111,6 +111,7 @@ export async function updateProfile(
 
   if (input.name !== undefined) user.name = input.name;
   if (input.avatar !== undefined) user.avatar = input.avatar || null;
+  if (input.location !== undefined) user.location = input.location;
 
   await user.save();
 
