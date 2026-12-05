@@ -123,7 +123,7 @@ export default function RegisterPage() {
           <Label htmlFor="name">Full name</Label>
           <Input
             id="name"
-            placeholder="Jordan Blake"
+            placeholder="Ayesha Siddiqui"
             autoComplete="name"
             autoFocus
             invalid={Boolean(errors.name)}
@@ -142,7 +142,7 @@ export default function RegisterPage() {
           <Input
             id="email"
             type="email"
-            placeholder="you@company.com"
+            placeholder="ayesha.siddiqui@example.com"
             autoComplete="email"
             invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'email-error' : undefined}
