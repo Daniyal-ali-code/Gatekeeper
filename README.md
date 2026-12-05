@@ -272,7 +272,7 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/gatekeeper
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/gatekeeper` | Connection string |
 | `JWT_SECRET` | — | **Required.** Min 32 chars in production |
 | `JWT_EXPIRES_IN` | `7d` | Token lifetime (`7d`, `12h`, `30m`…) |
-| `JWT_COOKIE_NAME` | `uap_token` | Name of the httpOnly auth cookie |
+| `JWT_COOKIE_NAME` | `gatekeeper_token` | Name of the httpOnly auth cookie |
 | `RESET_TOKEN_EXPIRES_IN_MINUTES` | `30` | Password-reset link lifetime |
 | `CLIENT_URL` | `http://localhost:5173` | Comma-separated CORS allow-list |
 | `RATE_LIMIT_WINDOW_MINUTES` | `15` | Rate-limit window |
