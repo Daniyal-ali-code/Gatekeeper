@@ -8,6 +8,7 @@ export interface CreateUserPayload {
   role: UserRole;
   status: UserStatus;
   avatar?: string | null;
+  location?: string;
 }
 
 export type UpdateUserPayload = Partial<Omit<CreateUserPayload, 'password'>> & {
