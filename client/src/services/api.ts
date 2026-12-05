@@ -36,52 +36,11 @@ export class ApiRequestError extends Error {
   }
 }
 
-const TOKEN_STORAGE_KEY = 'uap-token';
-
-/**
- * The httpOnly cookie set by the server is the primary credential. The token is
- * additionally mirrored into localStorage and sent as a Bearer header so the
- * app keeps working when the API is on a different site and third-party
- * cookies are blocked.
- */
-export const tokenStorage = {
-  get(): string | null {
-    try {
-      return localStorage.getItem(TOKEN_STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set(token: string): void {
-    try {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } catch {
-      /* Storage unavailable (private mode) — the cookie still authenticates. */
-    }
-  },
-  clear(): void {
-    try {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-    } catch {
-      /* no-op */
-    }
-  },
-};
-
 export const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   withCredentials: true, // Send the httpOnly auth cookie.
   timeout: 20_000,
   headers: { 'Content-Type': 'application/json' },
-});
-
-// --- Request interceptor: attach the bearer token ---------------------------
-api.interceptors.request.use((config) => {
-  const token = tokenStorage.get();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
 });
 
 /**
@@ -123,7 +82,6 @@ api.interceptors.response.use(
 
     // Session expired or revoked — drop local state and let the router redirect.
     if (status === 401 && !isAuthProbe(error.config?.url)) {
-      tokenStorage.clear();
       onUnauthorized?.();
     }
 
