@@ -10,7 +10,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   API_PREFIX: z.string().startsWith('/').default('/api/v1'),
 
-  MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/user_admin_portal'),
+  MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/gatekeeper'),
 
   JWT_SECRET: z.string().min(1).default('dev-only-insecure-secret-change-me-please-32'),
   JWT_EXPIRES_IN: z.string().default('7d'),
