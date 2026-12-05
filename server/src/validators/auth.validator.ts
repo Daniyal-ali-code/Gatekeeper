@@ -6,9 +6,9 @@ export const registerSchema = z
     name: nameSchema,
     email: emailSchema,
     password: passwordSchema,
-    confirmPassword: z.string().optional(),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
-  .refine((data) => !data.confirmPassword || data.confirmPassword === data.password, {
+  .refine((data) => data.confirmPassword === data.password, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
   });
@@ -40,7 +40,7 @@ export const changePasswordSchema = z
     newPassword: passwordSchema,
     confirmPassword: z.string().optional(),
   })
-  .refine((data) => !data.confirmPassword || data.confirmPassword === data.newPassword, {
+  .refine((data) => data.confirmPassword === data.newPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
   })
