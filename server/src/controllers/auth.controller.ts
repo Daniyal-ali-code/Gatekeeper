@@ -9,13 +9,13 @@ import * as authService from '../services/auth.service';
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const { user, token } = await authService.register(req.body, req);
   setAuthCookie(res, token);
-  return sendCreated(res, { user: user.toJSON(), token }, 'Your account has been created.');
+  return sendCreated(res, { user: user.toJSON() }, 'Your account has been created.');
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const { user, token } = await authService.login(req.body, req);
   setAuthCookie(res, token);
-  return sendSuccess(res, { user: user.toJSON(), token }, { message: `Welcome back, ${user.name}.` });
+  return sendSuccess(res, { user: user.toJSON() }, { message: `Welcome back, ${user.name}.` });
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
