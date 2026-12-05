@@ -11,8 +11,23 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, build and lint
+    name: Typecheck, build, lint and API verification
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017/gatekeeper_ci
+      JWT_SECRET: gatekeeper-ci-only-secret-not-for-production
+      CLIENT_URL: http://localhost:5173
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,3 +52,40 @@ jobs:
 
       - name: Lint frontend
         run: npm run lint
+
+      - name: Prepare isolated Pakistani verification accounts
+        run: npm run seed:verification
+        env:
+          VERIFY_SEED: 'true'
+          VERIFY_SEED_PASSWORD: 'Gatekeeper-CI-Only-2026!'
+
+      - name: Start API
+        run: |
+          nohup npm run start --workspace server > /tmp/gatekeeper-api.log 2>&1 &
+          echo $! > /tmp/gatekeeper-api.pid
+
+      - name: Wait for API health check
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5000/health > /dev/null; then
+              echo "API is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/gatekeeper-api.log
+          exit 1
+
+      - name: Verify authentication, RBAC, CRUD and security
+        run: npm run verify
+        env:
+          VERIFY_ADMIN_EMAIL: admin@example.com
+          VERIFY_ADMIN_PASSWORD: 'Gatekeeper-CI-Only-2026!'
+          VERIFY_USER_EMAIL: member@example.com
+          VERIFY_USER_PASSWORD: 'Gatekeeper-CI-Only-2026!'
+          VERIFY_VIEWER_EMAIL: viewer@example.com
+          VERIFY_VIEWER_PASSWORD: 'Gatekeeper-CI-Only-2026!'
+
+      - name: Show API logs on failure
+        if: failure()
+        run: tail -n 150 /tmp/gatekeeper-api.log
