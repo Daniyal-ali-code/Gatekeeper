@@ -323,7 +323,7 @@ escalation should never be self-service. So a brand-new database needs one admin
 from the command line:
 
 ```bash
-npm run create-admin -- --name "Your Name" --email you@company.com --password 'S3cure!Pass'
+npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
 ```
 
 To keep the password out of your shell history, put it in `server/.env` instead and run the
@@ -348,8 +348,10 @@ and resets its password** — which makes it a lockout-recovery tool as well.
 Once you can sign in, create everyone else from **Admin → Users**, where you can assign
 roles and statuses directly.
 
-> The database ships empty. There is no sample or demo data anywhere in this project —
-> every record you see in the UI is one your own application created.
+ > The application database starts empty; no demo accounts are inserted automatically. The
+> opt-in verification seeder creates fictional Pakistani test accounts only for CI/disposable
+> development databases and refuses to run in production. Normal application records are created
+> through registration or administrator actions.
 
 ---
 
@@ -592,7 +594,7 @@ member and a viewer from the admin portal, then pass their credentials in the en
 npm run dev:server    # in one terminal
 
 # in another
-VERIFY_ADMIN_EMAIL=you@company.com   VERIFY_ADMIN_PASSWORD='S3cure!Pass' \
+VERIFY_ADMIN_EMAIL=admin@example.com   VERIFY_ADMIN_PASSWORD='S3cure!Pass' \
 VERIFY_USER_EMAIL=member@company.com VERIFY_USER_PASSWORD='...' \
 VERIFY_VIEWER_EMAIL=viewer@company.com VERIFY_VIEWER_PASSWORD='...' \
 npm run verify
