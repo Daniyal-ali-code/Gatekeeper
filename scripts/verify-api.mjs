@@ -110,6 +110,7 @@ section('Health');
 
 section('Authentication');
 let admin, user, viewer;
+let cookieName;
 {
   const bad = await call('/auth/login', { method: 'POST', body: { email: ACCOUNTS.admin.email, password: 'DefinitelyWrong@1' } });
   check('login with wrong password → 401', bad.status === 401, `got ${bad.status}`);
@@ -125,9 +126,10 @@ let admin, user, viewer;
   admin = await login(ACCOUNTS.admin.email, ACCOUNTS.admin.password);
   user = await login(ACCOUNTS.user.email, ACCOUNTS.user.password);
   viewer = await login(ACCOUNTS.viewer.email, ACCOUNTS.viewer.password);
+  cookieName = admin.cookie.split('=')[0];
   check('admin login → session cookie issued', Boolean(admin.cookie));
   check('access token is not exposed in the login response', !admin.tokenReturned);
-  check('admin login sets httpOnly cookie', /gatekeeper_token=/.test(admin.setCookie || '') && /HttpOnly/i.test(admin.setCookie || ''));
+  check('admin login sets httpOnly cookie', admin.cookie.startsWith(`${cookieName}=`) && /HttpOnly/i.test(admin.setCookie || ''));
   check('roles are correct', admin.user.role === 'ADMIN' && user.user.role === 'USER' && viewer.user.role === 'VIEWER');
   check('password hash never returned', admin.user.password === undefined);
 
@@ -141,7 +143,7 @@ let admin, user, viewer;
   const noAuth = await call('/auth/me');
   check('GET /auth/me without credentials → 401', noAuth.status === 401, `got ${noAuth.status}`);
 
-  const badCookie = await call('/auth/me', { cookie: 'gatekeeper_token=garbage.token.value' });
+  const badCookie = await call('/auth/me', { cookie: `${cookieName}=garbage.token.value` });
   check('GET /auth/me with an invalid session cookie → 401', badCookie.status === 401, `got ${badCookie.status}`);
 }
 
@@ -482,7 +484,7 @@ section('Security headers, injection, logout');
 
   const out = await call('/auth/logout', { method: 'POST', cookie: admin.cookie });
   check('POST /auth/logout → 200', out.status === 200, `got ${out.status}`);
-  check('logout clears the auth cookie', /gatekeeper_token=;/.test(out.setCookie || ''), out.setCookie);
+  check('logout clears the auth cookie', (out.setCookie || '').startsWith(`${cookieName}=;`), out.setCookie);
 }
 
 console.log(`\n${'='.repeat(60)}`);
