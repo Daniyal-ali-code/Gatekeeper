@@ -143,7 +143,7 @@ export async function changePassword(
   }
 
   user.password = input.newPassword; // Re-hashed by the pre-save hook.
-  user.tokenVersion += 1; // Revoke every session issued before this password change.
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // Revoke every session issued before this password change.
   await user.save();
 
   await recordActivity({
@@ -208,7 +208,7 @@ export async function resetPassword(input: ResetPasswordInput, req: Request): Pr
   }
 
   user.password = input.password;
-  user.tokenVersion += 1; // Revoke every session issued before the reset.
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // Revoke every session issued before the reset.
   user.resetPasswordToken = null;
   user.resetPasswordExpires = null;
   await user.save();
