@@ -29,11 +29,11 @@ export const nameSchema = z
   .max(80, 'Name must be at most 80 characters');
 
 export const roleSchema = z.enum(['ADMIN', 'USER', 'VIEWER'], {
-  errorMap: () => ({ message: 'Role must be ADMIN, USER or VIEWER' }),
+  error: 'Role must be ADMIN, USER or VIEWER',
 });
 
 export const statusSchema = z.enum(['ACTIVE', 'INACTIVE'], {
-  errorMap: () => ({ message: 'Status must be ACTIVE or INACTIVE' }),
+  error: 'Status must be ACTIVE or INACTIVE',
 });
 
 export const paginationQuerySchema = z.object({
