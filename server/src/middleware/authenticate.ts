@@ -5,15 +5,10 @@ import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { verifyAccessToken } from '../utils/jwt';
 
-/** Pull the JWT from the httpOnly cookie, falling back to a Bearer header. */
+/** Read the session JWT only from the httpOnly authentication cookie. */
 function extractToken(req: Request): string | null {
   const cookieToken = (req.cookies as Record<string, string | undefined> | undefined)?.[env.JWT_COOKIE_NAME];
-  if (cookieToken) return cookieToken;
-
-  const header = req.headers.authorization;
-  if (header?.startsWith('Bearer ')) return header.slice(7).trim() || null;
-
-  return null;
+  return cookieToken || null;
 }
 
 /**
