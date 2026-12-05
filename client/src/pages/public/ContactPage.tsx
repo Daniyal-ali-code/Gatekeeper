@@ -25,7 +25,7 @@ const contactSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Please enter a valid email address'),
   company: z.string().trim().max(80).optional(),
   topic: z.enum(['sales', 'support', 'security', 'other'], {
-    errorMap: () => ({ message: 'Please choose a topic' }),
+    error: 'Please choose a topic',
   }),
   message: z
     .string()
