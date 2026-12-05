@@ -32,19 +32,19 @@ export function formatChartDate(value: string): string {
 
 /** 12345 → "12,345" */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
+  return new Intl.NumberFormat('en-PK').format(value);
 }
 
 /** 1234 → "1.2k" — used in dense stat tiles. */
 export function formatCompact(value: number): string {
-  return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat('en-PK', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
 export function formatPercent(value: number, fractionDigits = 0): string {
   return `${value.toFixed(fractionDigits)}%`;
 }
 
-/** "Alex Morgan" → "AM" */
+/** "Ayesha Siddiqui" → "AM" */
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
