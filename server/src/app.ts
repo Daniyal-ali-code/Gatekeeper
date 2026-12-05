@@ -2,6 +2,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors, { type CorsOptions } from 'cors';
 import express, { type Application } from 'express';
+import mongoose from 'mongoose';
 import mongoSanitize from 'express-mongo-sanitize';
 import helmet from 'helmet';
 import { env } from './config/env';
@@ -72,7 +73,14 @@ export function createApp(): Application {
 
   // --- Liveness probe (outside the versioned API, unthrottled) -------------
   app.get('/health', (_req, res) => {
-    res.json({ success: true, data: { status: 'ok', timestamp: new Date().toISOString() } });
+    res.json({
+      success: true,
+      data: {
+        status: 'ok',
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString(),
+      },
+    });
   });
 
   // --- API v1 --------------------------------------------------------------
