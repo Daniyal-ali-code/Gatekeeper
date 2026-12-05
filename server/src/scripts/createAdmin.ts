@@ -93,13 +93,14 @@ async function run(): Promise<void> {
 
   await connectDatabase();
 
-  const existing = await User.findOne({ email: input.email });
+  const existing = await User.findOne({ email: input.email }).select('+tokenVersion');
 
   if (existing) {
     // Promote instead of failing, so this doubles as a lockout recovery tool.
     existing.role = 'ADMIN';
     existing.status = 'ACTIVE';
     existing.password = input.password; // Re-hashed by the pre-save hook.
+    existing.tokenVersion += 1;
     await existing.save();
 
     logger.info(`Existing account ${existing.email} promoted to ADMIN and password reset.`);
