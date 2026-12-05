@@ -29,6 +29,22 @@ export function createApp(): Application {
     }),
   );
 
+  // Reject cross-origin state-changing requests before body parsing. This
+  // prevents simple HTML form submissions from bypassing the CORS preflight
+  // protection used by the JSON client. Non-browser clients may omit Origin.
+  const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
+  app.use((req, res, next) => {
+    const origin = req.get('origin');
+    if (!safeMethods.has(req.method) && origin && !env.corsOrigins.includes(origin)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Request origin is not allowed.',
+        code: 'FORBIDDEN',
+      });
+    }
+    return next();
+  });
+
   // --- CORS ----------------------------------------------------------------
   const corsOptions: CorsOptions = {
     origin(origin, callback) {
@@ -39,7 +55,7 @@ export function createApp(): Application {
     },
     credentials: true, // Required for the httpOnly auth cookie.
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type'],
   };
   app.use(cors(corsOptions));
 
