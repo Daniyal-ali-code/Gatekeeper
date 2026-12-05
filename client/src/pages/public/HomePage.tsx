@@ -8,7 +8,6 @@ import {
   Eye,
   Fingerprint,
   KeyRound,
-  Quote,
   ShieldCheck,
   Sparkles,
   UserCog,
@@ -26,7 +25,7 @@ const FEATURES = [
     icon: ShieldCheck,
     title: 'Role-based access control',
     description:
-      'Three first-class roles — admin, member and viewer — enforced by middleware on every single endpoint, not just hidden in the UI.',
+      'Three roles — Admin, User and Viewer — with protected API operations enforced by Express middleware.',
   },
   {
     icon: Users,
@@ -38,19 +37,19 @@ const FEATURES = [
     icon: BarChart3,
     title: 'Analytics from your data',
     description:
-      'Growth, sign-in trends and role distribution aggregated live from MongoDB. No cached snapshots, no hard-coded figures.',
+      'Growth, sign-in trends and role distribution calculated from MongoDB records.',
   },
   {
     icon: Activity,
-    title: 'Immutable audit trail',
+    title: 'Activity history',
     description:
-      'Every sign-in, role change, deactivation and deletion is written to an activity log with actor, IP address and timestamp.',
+      'Authentication and user-management events are recorded with actor, request context and timestamps.',
   },
   {
     icon: KeyRound,
     title: 'Hardened authentication',
     description:
-      'bcrypt password hashing, JWTs in httpOnly cookies, and instant token invalidation the moment a password changes.',
+      'bcrypt password hashing, JWT authentication using an httpOnly cookie and server-side account checks.',
   },
   {
     icon: Database,
@@ -65,7 +64,7 @@ const STEPS = [
     step: '01',
     title: 'Create your account',
     description:
-      'Register in seconds. New accounts receive the default role configured by your administrator.',
+      'Create an account. New users receive the default role configured by the administrator.',
   },
   {
     step: '02',
@@ -77,36 +76,15 @@ const STEPS = [
     step: '03',
     title: 'Work within your permissions',
     description:
-      'Every screen and every API call reflects exactly what your role is allowed to see and change.',
+      'Protected API operations enforce the permissions associated with your account.',
   },
 ];
 
 const STATS = [
   { value: '3', label: 'Distinct roles', hint: 'Admin · Member · Viewer' },
-  { value: '20+', label: 'REST endpoints', hint: 'All role-guarded' },
-  { value: '14', label: 'Audited event types', hint: 'Written on every action' },
-  { value: '100%', label: 'Server-side checks', hint: 'No trust in the client' },
-];
-
-const TESTIMONIALS = [
-  {
-    quote:
-      'We replaced three internal tools with this. The audit log alone paid for the migration during our first compliance review.',
-    name: 'Dana Whitfield',
-    role: 'Head of Platform, Arcline',
-  },
-  {
-    quote:
-      'The permission model is the first one my team did not have to fight. Roles do exactly what the matrix says they do.',
-    name: 'Marcus Iwu',
-    role: 'Engineering Manager, Northbeam',
-  },
-  {
-    quote:
-      'Read-only access for our auditors used to mean exporting spreadsheets. Now they just log in and see live data.',
-    name: 'Sofia Almeida',
-    role: 'Director of Operations, Cadence',
-  },
+  { value: 'JWT', label: 'Authentication', hint: 'Cookie-based session' },
+  { value: 'MongoDB', label: 'Persistence', hint: 'Mongoose data models' },
+  { value: 'REST', label: 'API layer', hint: 'Express + TypeScript' },
 ];
 
 const ROLE_CARDS = [
@@ -134,7 +112,7 @@ export default function HomePage() {
   useDocumentTitle('Role-based user administration');
   const { isAuthenticated, role } = useAuth();
   const primaryHref = isAuthenticated && role ? ROLE_HOME[role] : '/register';
-  const primaryLabel = isAuthenticated ? 'Go to your portal' : 'Get started free';
+  const primaryLabel = isAuthenticated ? 'Go to your portal' : 'Create an account';
 
   return (
     <>
@@ -177,7 +155,7 @@ export default function HomePage() {
             </div>
 
             <p className="animate-fade-in animate-delay-300 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {['No credit card required', 'Set up in minutes', 'Cancel anytime'].map((item) => (
+              {['Self-hosted application', 'MongoDB-backed data', 'Three access roles'].map((item) => (
                 <span key={item} className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-4 text-success" aria-hidden />
                   {item}
@@ -257,7 +235,7 @@ export default function HomePage() {
             Everything an administrator needs
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Not a demo. A complete access-control system with the parts most projects skip.
+            A practical implementation of account management, role enforcement and activity tracking.
           </p>
         </div>
 
@@ -344,45 +322,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* -------------------------------------------------------- Testimonials */}
-      <section className="border-y bg-muted/30 py-20 lg:py-28">
-        <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="secondary" className="mb-4">
-              Testimonials
-            </Badge>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Trusted by teams who audit</h2>
-          </div>
-
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
-            {TESTIMONIALS.map((testimonial) => (
-              <Card key={testimonial.name} className="flex flex-col">
-                <CardContent className="flex flex-1 flex-col p-6">
-                  <Quote className="size-7 text-primary/30" aria-hidden />
-                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed">
-                    “{testimonial.quote}”
-                  </blockquote>
-                  {/* A div, not <footer> — the page must expose exactly one
-                      contentinfo landmark, which belongs to the site footer. */}
-                  <div className="mt-6 flex items-center gap-3 border-t pt-4">
-                    <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                      {testimonial.name
-                        .split(' ')
-                        .map((part) => part[0])
-                        .join('')}
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium">{testimonial.name}</p>
-                      <p className="text-xs text-muted-foreground">{testimonial.role}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ----------------------------------------------------------------- CTA */}
       <section className="container py-20 lg:py-28">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-brand-3 px-6 py-16 text-center sm:px-16">
@@ -411,7 +350,7 @@ export default function HomePage() {
                 variant="outline"
                 className="border-white/40 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
               >
-                <Link to="/contact">Talk to us</Link>
+                <Link to="/about">About the project</Link>
               </Button>
             </div>
           </div>
