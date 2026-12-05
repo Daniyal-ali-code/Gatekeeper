@@ -29,7 +29,7 @@ export function useChangePassword() {
   const clearSession = useAuthStore((state) => state.clearSession);
 
   return useMutation({
-    mutationFn: (payload: { currentPassword: string; newPassword: string; confirmPassword?: string }) =>
+    mutationFn: (payload: { currentPassword: string; newPassword: string; confirmPassword: string }) =>
       authService.changePassword(payload),
     onSuccess: (result) => {
       toast.success(result.message ?? 'Password changed. Please sign in again.');
