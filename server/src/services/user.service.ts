@@ -76,6 +76,7 @@ export async function createUser(
     role: input.role,
     status: input.status,
     avatar: input.avatar || null,
+    location: input.location || '',
   });
 
   await recordActivity({
@@ -121,6 +122,7 @@ export async function updateUser(
   if (input.role !== undefined) user.role = input.role;
   if (input.status !== undefined) user.status = input.status;
   if (input.avatar !== undefined) user.avatar = input.avatar || null;
+  if (input.location !== undefined) user.location = input.location;
   if (input.password !== undefined) user.password = input.password;
 
   await user.save();
