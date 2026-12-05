@@ -436,7 +436,7 @@ section('Password flows');
 
   const wrongCurrent = await call('/auth/change-password', {
     method: 'POST', cookie: (await login(registered.email, 'Changed@1234')).cookie,
-    body: { currentPassword: 'nope', newPassword: 'Another@1234' },
+    body: { currentPassword: 'nope', newPassword: 'Another@1234', confirmPassword: 'Another@1234' },
   });
   check('change-password with wrong current → 400', wrongCurrent.status === 400, `got ${wrongCurrent.status}`);
 }
