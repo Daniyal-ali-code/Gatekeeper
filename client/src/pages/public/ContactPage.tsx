@@ -10,7 +10,7 @@ export default function ContactPage() {
   useDocumentTitle('Contact');
   const { data: settings } = usePublicSettingsQuery();
   const supportEmail = settings?.supportEmail?.trim();
-  const hasConfiguredEmail = Boolean(supportEmail && supportEmail.toLowerCase() !== 'support@example.com');
+  const hasConfiguredEmail = Boolean(supportEmail && !supportEmail.toLowerCase().endsWith('.test') && supportEmail.toLowerCase() !== 'support@example.com');
 
   return (
     <>
