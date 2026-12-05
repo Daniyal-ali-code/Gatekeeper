@@ -36,6 +36,7 @@ const baseFields = {
   email: z.string().trim().min(1, 'Email is required').email('Please enter a valid email address'),
   role: z.enum(['ADMIN', 'USER', 'VIEWER']),
   status: z.enum(['ACTIVE', 'INACTIVE']),
+  location: z.string().trim().max(120, 'Location is too long').optional(),
   avatar: z
     .string()
     .trim()
@@ -73,6 +74,7 @@ const EMPTY_VALUES: UserFormValues = {
   role: 'USER',
   status: 'ACTIVE',
   avatar: '',
+  location: '',
 };
 
 export function UserFormDialog({
@@ -112,6 +114,7 @@ export function UserFormDialog({
             role: user.role,
             status: user.status,
             avatar: user.avatar ?? '',
+            location: user.location ?? '',
           }
         : EMPTY_VALUES,
     );
@@ -128,6 +131,7 @@ export function UserFormDialog({
         name: values.name,
         email: values.email,
         avatar,
+        location: values.location?.trim() || '',
       };
       // Only send role/status when they may legitimately change.
       if (!isSelf) {
@@ -147,6 +151,7 @@ export function UserFormDialog({
       role: values.role,
       status: values.status,
       avatar,
+      location: values.location?.trim() || '',
     });
   };
 
@@ -167,7 +172,7 @@ export function UserFormDialog({
             <Label htmlFor="user-name">Full name</Label>
             <Input
               id="user-name"
-              placeholder="Jordan Blake"
+              placeholder="Hassan Raza"
               invalid={Boolean(errors.name)}
               {...register('name')}
             />
@@ -179,11 +184,22 @@ export function UserFormDialog({
             <Input
               id="user-email"
               type="email"
-              placeholder="jordan@company.com"
+              placeholder="hassan.raza@example.com"
               invalid={Boolean(errors.email)}
               {...register('email')}
             />
             {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="user-location">City / Area</Label>
+            <Input
+              id="user-location"
+              placeholder="Johar Town, Lahore, Pakistan"
+              invalid={Boolean(errors.location)}
+              {...register('location')}
+            />
+            {errors.location && <p className="text-sm text-destructive">{errors.location.message}</p>}
           </div>
 
           <div className="space-y-2">
