@@ -87,7 +87,7 @@ export default function LoginPage() {
           <Input
             id="email"
             type="email"
-            placeholder="you@company.com"
+            placeholder="ahmed.raza@example.com"
             autoComplete="email"
             autoFocus
             invalid={Boolean(errors.email)}
