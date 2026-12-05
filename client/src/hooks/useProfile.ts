@@ -9,7 +9,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: { name?: string; avatar?: string | null }) =>
+    mutationFn: (payload: { name?: string; avatar?: string | null; location?: string }) =>
       authService.updateProfile(payload),
     onSuccess: (result) => {
       setUser(result.data.user);
