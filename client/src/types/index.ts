@@ -10,6 +10,7 @@ export interface User {
   email: string;
   role: UserRole;
   avatar: string | null;
+  location?: string;
   status: UserStatus;
   lastLogin: string | null;
   createdAt: string;
