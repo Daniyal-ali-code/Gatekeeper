@@ -23,6 +23,7 @@ export const createUserSchema = z.object({
   role: roleSchema.default('USER'),
   status: statusSchema.default('ACTIVE'),
   avatar: z.string().trim().url('Avatar must be a valid URL').or(z.literal('')).nullish(),
+  location: z.string().trim().max(120, 'Location must be at most 120 characters').optional(),
 });
 
 export const updateUserSchema = z
@@ -32,6 +33,7 @@ export const updateUserSchema = z
     role: roleSchema.optional(),
     status: statusSchema.optional(),
     avatar: z.string().trim().url('Avatar must be a valid URL').or(z.literal('')).nullish(),
+    location: z.string().trim().max(120, 'Location must be at most 120 characters').optional(),
     password: passwordSchema.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
