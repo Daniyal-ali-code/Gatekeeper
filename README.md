@@ -541,9 +541,15 @@ Beyond role checks, the API refuses operations that would break the system:
 
 ### Cross-site cookies
 
-When the API and client are on different domains, the auth cookie needs `SameSite=None;
-Secure` — which the server already applies automatically when `NODE_ENV=production`. Both
-origins must therefore be served over HTTPS.
+When the API and client use different origins, the auth cookie needs `SameSite=None;
+Secure` — which the server applies automatically when `NODE_ENV=production`. Both origins
+must therefore be served over HTTPS and the API origin must be listed in `CLIENT_URL`.
+
+For reliable browser sessions, deploy the frontend and API on the same site (for example,
+`app.example.com` and `api.example.com`) or proxy the API through the frontend origin.
+Unrelated domains can be treated as third-party cookie contexts and blocked by browser
+privacy settings. Gatekeeper deliberately does not fall back to JavaScript-readable tokens
+in `localStorage` to work around that restriction.
 
 ### Production checklist
 
