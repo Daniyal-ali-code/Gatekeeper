@@ -20,7 +20,7 @@ export interface IUser extends Document {
   status: UserStatus;
   lastLogin?: Date | null;
   passwordChangedAt?: Date | null;
-  tokenVersion: number;
+  tokenVersion?: number;
   resetPasswordToken?: string | null;
   resetPasswordExpires?: Date | null;
   createdAt: Date;
