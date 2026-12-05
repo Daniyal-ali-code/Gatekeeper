@@ -48,7 +48,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   register: async (payload) => {
     const { data } = await authService.register(payload);
-    tokenStorage.set(data.token);
     set({ user: data.user, isAuthenticated: true, isInitializing: false });
     return data.user;
   },
