@@ -121,7 +121,7 @@ let admin, user, viewer;
   user = await login(ACCOUNTS.user.email, ACCOUNTS.user.password);
   viewer = await login(ACCOUNTS.viewer.email, ACCOUNTS.viewer.password);
   check('admin login → token issued', Boolean(admin.token));
-  check('admin login sets httpOnly cookie', /uap_token=/.test(admin.setCookie || '') && /HttpOnly/i.test(admin.setCookie || ''));
+  check('admin login sets httpOnly cookie', /gatekeeper_token=/.test(admin.setCookie || '') && /HttpOnly/i.test(admin.setCookie || ''));
   check('roles are correct', admin.user.role === 'ADMIN' && user.user.role === 'USER' && viewer.user.role === 'VIEWER');
   check('password hash never returned', admin.user.password === undefined);
 
@@ -468,7 +468,7 @@ section('Security headers, injection, logout');
 
   const out = await call('/auth/logout', { method: 'POST', token: admin.token });
   check('POST /auth/logout → 200', out.status === 200, `got ${out.status}`);
-  check('logout clears the auth cookie', /uap_token=;/.test(out.setCookie || ''), out.setCookie);
+  check('logout clears the auth cookie', /gatekeeper_token=;/.test(out.setCookie || ''), out.setCookie);
 }
 
 console.log(`\n${'='.repeat(60)}`);
