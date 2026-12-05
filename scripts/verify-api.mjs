@@ -253,6 +253,16 @@ let createdId;
   check('ADMIN PATCH /users/:id → 200', updated.status === 200, `got ${updated.status}`);
   check('update persisted', updated.json?.data?.user?.name === 'Bilal Ahmed Khan' && updated.json?.data?.user?.location === 'Clifton, Karachi, Pakistan');
 
+  const beforeAdminReset = await login(email, 'Crud@1234');
+  const adminPasswordReset = await call(`/users/${createdId}`, {
+    method: 'PATCH', cookie: admin.cookie, body: { password: 'AdminReset@1234' },
+  });
+  check('ADMIN can reset another user password → 200', adminPasswordReset.status === 200, `got ${adminPasswordReset.status}`);
+  const revokedByAdmin = await call('/auth/me', { cookie: beforeAdminReset.cookie });
+  check('administrator password reset revokes the old session → 401', revokedByAdmin.status === 401, `got ${revokedByAdmin.status}`);
+  const afterAdminReset = await login(email, 'AdminReset@1234');
+  check('user can sign in with the administrator-reset password', Boolean(afterAdminReset.cookie));
+
   const roled = await call(`/users/${createdId}/role`, { method: 'PATCH', cookie: admin.cookie, body: { role: 'VIEWER' } });
   check('ADMIN PATCH /users/:id/role → 200', roled.status === 200, `got ${roled.status}`);
   check('role change persisted', roled.json?.data?.user?.role === 'VIEWER');
@@ -264,15 +274,6 @@ let createdId;
   // Persistence: re-read from the database through a fresh request.
   const reread = await call(`/users/${createdId}`, { cookie: admin.cookie });
   check('changes persisted in MongoDB', reread.json?.data?.user?.name === 'Bilal Ahmed Khan' && reread.json?.data?.user?.status === 'INACTIVE' && reread.json?.data?.user?.location === 'Clifton, Karachi, Pakistan');
-  const beforeAdminReset = await login(email, 'Crud@1234');
-  const adminPasswordReset = await call(`/users/${createdId}`, {
-    method: 'PATCH', cookie: admin.cookie, body: { password: 'AdminReset@1234' },
-  });
-  check('ADMIN can reset another user password → 200', adminPasswordReset.status === 200, `got ${adminPasswordReset.status}`);
-  const revokedByAdmin = await call('/auth/me', { cookie: beforeAdminReset.cookie });
-  check('administrator password reset revokes the old session → 401', revokedByAdmin.status === 401, `got ${revokedByAdmin.status}`);
-  const afterAdminReset = await login(email, 'AdminReset@1234');
-  check('user can sign in with the administrator-reset password', Boolean(afterAdminReset.cookie));
 
   const badId = await call('/users/not-a-valid-id', { cookie: admin.cookie });
   check('invalid ObjectId → 422', badId.status === 422, `got ${badId.status}`);
@@ -285,7 +286,7 @@ section('Deactivated accounts are locked out');
 {
   const target = await call(`/users/${createdId}`, { cookie: admin.cookie });
   const email = target.json?.data?.user?.email;
-  const res = await call('/auth/login', { method: 'POST', body: { email, password: 'Crud@1234' } });
+  const res = await call('/auth/login', { method: 'POST', body: { email, password: 'AdminReset@1234' } });
   check('INACTIVE user login → 403', res.status === 403, `got ${res.status}`);
 }
 
