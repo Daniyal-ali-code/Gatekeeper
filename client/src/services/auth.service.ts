@@ -32,7 +32,7 @@ export const authService = {
     return request<{ user: User }>({ url: '/auth/me', method: 'GET' });
   },
 
-  updateProfile(payload: { name?: string; avatar?: string | null }) {
+  updateProfile(payload: { name?: string; avatar?: string | null; location?: string }) {
     return requestWithMessage<{ user: User }>({
       url: '/auth/profile',
       method: 'PATCH',
