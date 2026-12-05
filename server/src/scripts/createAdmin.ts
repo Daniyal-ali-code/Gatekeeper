@@ -10,8 +10,8 @@
  *   npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
  *
  * Or, to keep the password out of your shell history, set them in `.env`:
- *   ADMIN_NAME=Jane Doe
- *   ADMIN_EMAIL=jane@acme.com
+ *   ADMIN_NAME=Muhammad Ahmed
+ *   ADMIN_EMAIL=admin@example.com
  *   ADMIN_PASSWORD=S3cure!Pass
  *   npm run create-admin
  *
@@ -61,7 +61,7 @@ function resolveInput(): AdminInput {
   if (missing.length > 0) {
     throw new Error(
       `Missing ${missing.join(', ')}.\n\n` +
-        `  npm run create-admin -- --name "Jane Doe" --email jane@acme.com --password 'S3cure!Pass'\n\n` +
+        `  npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'\n\n` +
         `Or set ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD in server/.env and re-run.`,
     );
   }
