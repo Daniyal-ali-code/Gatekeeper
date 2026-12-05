@@ -4,8 +4,8 @@ A **MERN + TypeScript** application for managing users, roles and audit
 history. It ships a public marketing website, a complete authentication system, and three
 separate role-based portals — all backed by a real Express API and a real MongoDB database.
 
-Every figure on every dashboard is aggregated live from MongoDB. No hard-coded statistics,
-no mocked API responses.
+The authenticated admin, user and viewer dashboards load their figures from MongoDB. The public
+homepage contains a clearly labelled illustrative preview; it is not presented as live account data.
 
 ---
 
@@ -100,11 +100,11 @@ by Express middleware with a `401` or `403`.
 
 ### Public website (`/`)
 Responsive marketing site with navbar, hero, feature grid, role breakdown, how-it-works,
-statistics, testimonials, CTA and footer. Pages: Home, Features, About, Contact.
+statistics, CTA and footer. Pages: Home, Features, About, Contact.
 
 ### Authentication
 Register · Login · Logout · Current-user endpoint · Persistent sessions · Protected routes ·
-Profile management · Change password · Forgot-password · Reset-password · Form validation ·
+Profile management (including optional city/area) · Change password · Forgot-password · Reset-password · Form validation ·
 Structured error handling.
 
 ### Role-based access control
@@ -187,7 +187,7 @@ Gatekeeper/
 
 ## Requirements
 
-- **Node.js** 18.18 or newer (developed on Node 22)
+- **Node.js** 20 or newer (CI runs on Node 22)
 - **npm** 9 or newer
 - **MongoDB** 6 or newer — a local `mongod`, a Docker container, or MongoDB Atlas
 
@@ -206,7 +206,7 @@ cp server/.env.example server/.env      # Windows: copy server\.env.example serv
 cp client/.env.example client/.env
 
 # 4. Create the first administrator (self-registration can never grant ADMIN)
-npm run create-admin -- --name "Your Name" --email you@company.com --password 'S3cure!Pass'
+npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
 
 # 5. Start both the API and the web client
 npm run dev
@@ -300,6 +300,15 @@ Only `VITE_`-prefixed variables reach the browser bundle. **Never put secrets in
 
 ---
 
+### Local profile information
+
+Users can optionally add a city or neighbourhood to their profile. Example values include
+`Gulshan-e-Iqbal, Karachi, Pakistan`, `Johar Town, Lahore, Pakistan` and
+`F-10, Islamabad, Pakistan`. The field is free text; Gatekeeper does not geocode addresses
+or restrict users to Pakistan.
+
+---
+
 ## Creating the first administrator
 
 Self-registration only ever grants the role configured under **Settings → default role**
@@ -315,8 +324,8 @@ To keep the password out of your shell history, put it in `server/.env` instead 
 command with no arguments:
 
 ```
-ADMIN_NAME=Your Name
-ADMIN_EMAIL=you@company.com
+ADMIN_NAME=Muhammad Ahmed
+ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=S3cure!Pass
 ```
 
