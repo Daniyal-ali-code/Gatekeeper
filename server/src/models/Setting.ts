@@ -23,7 +23,7 @@ const settingSchema = new Schema<ISetting>(
   {
     key: { type: String, required: true, unique: true, default: 'global' },
     appName: { type: String, required: true, default: 'Gatekeeper', trim: true, maxlength: 60 },
-    supportEmail: { type: String, required: true, default: 'support@example.com', lowercase: true, trim: true },
+    supportEmail: { type: String, required: true, default: 'support@gatekeeper.test', lowercase: true, trim: true },
     allowRegistration: { type: Boolean, default: true },
     defaultRole: { type: String, enum: ['USER', 'VIEWER'], default: 'USER' },
     maintenanceMode: { type: Boolean, default: false },
