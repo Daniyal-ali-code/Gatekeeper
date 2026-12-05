@@ -160,13 +160,13 @@ let registered;
 
   const dup = await call('/auth/register', {
     method: 'POST',
-    body: { name: 'Dup', email, password: 'Smoke@1234' },
+    body: { name: 'Dup', email, password: 'Smoke@1234', confirmPassword: 'Smoke@1234' },
   });
   check('duplicate email → 409 conflict', dup.status === 409, `got ${dup.status}`);
 
   const weak = await call('/auth/register', {
     method: 'POST',
-    body: { name: 'Weak', email: `w.${Date.now()}@example.com`, password: 'weak' },
+    body: { name: 'Weak', email: `w.${Date.now()}@example.com`, password: 'weak', confirmPassword: 'weak' },
   });
   check('weak password → 422 validation', weak.status === 422, `got ${weak.status}`);
 }
@@ -413,7 +413,7 @@ section('Password flows');
   check('forgot-password for unknown email → 200 (no enumeration)', unknown.status === 200);
   check('no token issued for unknown email', !unknown.json?.data?.devResetToken);
 
-  const badReset = await call('/auth/reset-password', { method: 'POST', body: { token: 'bogus', password: 'Fresh@1234' } });
+  const badReset = await call('/auth/reset-password', { method: 'POST', body: { token: 'bogus', password: 'Fresh@1234', confirmPassword: 'Fresh@1234' } });
   check('reset with bad token → 400', badReset.status === 400, `got ${badReset.status}`);
 
   const reset = await call('/auth/reset-password', { method: 'POST', body: { token: resetToken, password: 'Fresh@1234', confirmPassword: 'Fresh@1234' } });
@@ -429,7 +429,7 @@ section('Password flows');
   check('session issued before the reset is rejected → 401', staleSession.status === 401, `got ${staleSession.status}`);
 
   const changed = await call('/auth/change-password', {
-    method: 'POST', cookie: relogin.cookie,
+    method: 'POST', cookie: (relogin.setCookie || '').split(';')[0],
     body: { currentPassword: 'Fresh@1234', newPassword: 'Changed@1234', confirmPassword: 'Changed@1234' },
   });
   check('POST /auth/change-password → 200', changed.status === 200, `got ${changed.status} ${JSON.stringify(changed.json)}`);
@@ -469,6 +469,13 @@ section('Security headers, injection, logout');
     body: JSON.stringify({ email: { $ne: null }, password: { $ne: null } }),
   });
   check('operator injection on login is rejected', inject.status === 422 || inject.status === 401, `got ${inject.status}`);
+
+  const crossOrigin = await fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://attacker.example' },
+    body: JSON.stringify({ email: 'nobody@example.com', password: 'Nope@1234' }),
+  });
+  check('state-changing request from an untrusted origin → 403', crossOrigin.status === 403, `got ${crossOrigin.status}`);
 
   const notFound = await call('/does-not-exist', { cookie: admin.cookie });
   check('unknown route → 404', notFound.status === 404, `got ${notFound.status}`);
