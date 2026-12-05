@@ -20,6 +20,7 @@ export interface IUser extends Document {
   status: UserStatus;
   lastLogin?: Date | null;
   passwordChangedAt?: Date | null;
+  tokenVersion: number;
   resetPasswordToken?: string | null;
   resetPasswordExpires?: Date | null;
   createdAt: Date;
@@ -81,6 +82,7 @@ const userSchema = new Schema<IUser, IUserModel>(
     },
     lastLogin: { type: Date, default: null },
     passwordChangedAt: { type: Date, default: null },
+    tokenVersion: { type: Number, default: 0, min: 0, select: false },
     resetPasswordToken: { type: String, default: null, select: false },
     resetPasswordExpires: { type: Date, default: null, select: false },
   },
@@ -94,6 +96,7 @@ const userSchema = new Schema<IUser, IUserModel>(
         delete ret.password;
         delete ret.resetPasswordToken;
         delete ret.resetPasswordExpires;
+        delete ret.tokenVersion;
         delete ret.id;
         return ret;
       },
