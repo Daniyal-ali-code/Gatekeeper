@@ -67,10 +67,10 @@ function skip(label, reason) {
   console.log(`  SKIP  ${label} (${reason})`);
 }
 
-async function call(path, { method = 'GET', body, token, cookie } = {}) {
+async function call(path, { method = 'GET', body, cookie, authorization } = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
   if (cookie) headers.Cookie = cookie;
+  if (authorization) headers.Authorization = authorization;
 
   const res = await fetch(`${BASE}${path}`, {
     method,
@@ -90,7 +90,12 @@ async function call(path, { method = 'GET', body, token, cookie } = {}) {
 async function login(email, password) {
   const res = await call('/auth/login', { method: 'POST', body: { email, password } });
   if (res.status !== 200) throw new Error(`login ${email} failed: ${res.status} ${JSON.stringify(res.json)}`);
-  return { token: res.json.data.token, user: res.json.data.user, setCookie: res.setCookie };
+  return {
+    cookie: (res.setCookie || '').split(';')[0],
+    user: res.json.data.user,
+    setCookie: res.setCookie,
+    tokenReturned: Boolean(res.json?.data?.token),
+  };
 }
 
 const section = (name) => console.log(`\n=== ${name} ===`);
@@ -120,23 +125,24 @@ let admin, user, viewer;
   admin = await login(ACCOUNTS.admin.email, ACCOUNTS.admin.password);
   user = await login(ACCOUNTS.user.email, ACCOUNTS.user.password);
   viewer = await login(ACCOUNTS.viewer.email, ACCOUNTS.viewer.password);
-  check('admin login → token issued', Boolean(admin.token));
+  check('admin login → session cookie issued', Boolean(admin.cookie));
+  check('access token is not exposed in the login response', !admin.tokenReturned);
   check('admin login sets httpOnly cookie', /gatekeeper_token=/.test(admin.setCookie || '') && /HttpOnly/i.test(admin.setCookie || ''));
   check('roles are correct', admin.user.role === 'ADMIN' && user.user.role === 'USER' && viewer.user.role === 'VIEWER');
   check('password hash never returned', admin.user.password === undefined);
 
-  const me = await call('/auth/me', { token: admin.token });
-  check('GET /auth/me with token → 200', me.status === 200, `got ${me.status}`);
+  const me = await call('/auth/me', { cookie: admin.cookie });
+  check('GET /auth/me with the session cookie → 200', me.status === 200, `got ${me.status}`);
   check('/auth/me returns the right identity', me.json?.data?.user?.email === ACCOUNTS.admin.email);
 
-  const meCookie = await call('/auth/me', { cookie: (admin.setCookie || '').split(';')[0] });
-  check('GET /auth/me with cookie only → 200', meCookie.status === 200, `got ${meCookie.status}`);
+  const bearerOnly = await call('/auth/me', { authorization: 'Bearer garbage.token.value' });
+  check('Authorization header alone is rejected → 401', bearerOnly.status === 401, `got ${bearerOnly.status}`);
 
   const noAuth = await call('/auth/me');
   check('GET /auth/me without credentials → 401', noAuth.status === 401, `got ${noAuth.status}`);
 
-  const badToken = await call('/auth/me', { token: 'garbage.token.value' });
-  check('GET /auth/me with invalid token → 401', badToken.status === 401, `got ${badToken.status}`);
+  const badCookie = await call('/auth/me', { cookie: 'gatekeeper_token=garbage.token.value' });
+  check('GET /auth/me with an invalid session cookie → 401', badCookie.status === 401, `got ${badCookie.status}`);
 }
 
 section('Registration');
@@ -149,7 +155,8 @@ let registered;
   });
   check('POST /auth/register → 201', res.status === 201, `got ${res.status} ${JSON.stringify(res.json)}`);
   check('new account defaults to USER role', res.json?.data?.user?.role === 'USER');
-  registered = { email, token: res.json?.data?.token, id: res.json?.data?.user?._id };
+  registered = { email, cookie: (res.setCookie || '').split(';')[0], id: res.json?.data?.user?._id };
+  check('registration does not expose the access token in JSON', res.json?.data?.token === undefined);
 
   const dup = await call('/auth/register', {
     method: 'POST',
@@ -166,15 +173,15 @@ let registered;
 
 section('RBAC — user list reads');
 {
-  const asAdmin = await call('/users', { token: admin.token });
+  const asAdmin = await call('/users', { cookie: admin.cookie });
   check('ADMIN GET /users → 200', asAdmin.status === 200, `got ${asAdmin.status}`);
   check('user list is paginated', typeof asAdmin.json?.pagination?.total === 'number');
   check('listed users carry no password field', asAdmin.json?.data?.every((u) => u.password === undefined));
 
-  const asViewer = await call('/users', { token: viewer.token });
+  const asViewer = await call('/users', { cookie: viewer.cookie });
   check('VIEWER GET /users → 200', asViewer.status === 200, `got ${asViewer.status}`);
 
-  const asUser = await call('/users', { token: user.token });
+  const asUser = await call('/users', { cookie: user.cookie });
   check('USER GET /users → 403 forbidden', asUser.status === 403, `got ${asUser.status}`);
 
   const anon = await call('/users');
@@ -185,37 +192,37 @@ section('RBAC — mutations are admin-only');
 {
   const payload = { name: 'Hacker', email: `hack.${Date.now()}@example.com`, password: 'Hack@1234', role: 'ADMIN', status: 'ACTIVE' };
 
-  const viewerCreate = await call('/users', { method: 'POST', token: viewer.token, body: payload });
+  const viewerCreate = await call('/users', { method: 'POST', cookie: viewer.cookie, body: payload });
   check('VIEWER POST /users → 403', viewerCreate.status === 403, `got ${viewerCreate.status}`);
 
-  const userCreate = await call('/users', { method: 'POST', token: user.token, body: payload });
+  const userCreate = await call('/users', { method: 'POST', cookie: user.cookie, body: payload });
   check('USER POST /users → 403', userCreate.status === 403, `got ${userCreate.status}`);
 
-  const viewerDelete = await call(`/users/${registered.id}`, { method: 'DELETE', token: viewer.token });
+  const viewerDelete = await call(`/users/${registered.id}`, { method: 'DELETE', cookie: viewer.cookie });
   check('VIEWER DELETE /users/:id → 403', viewerDelete.status === 403, `got ${viewerDelete.status}`);
 
-  const viewerRole = await call(`/users/${registered.id}/role`, { method: 'PATCH', token: viewer.token, body: { role: 'ADMIN' } });
+  const viewerRole = await call(`/users/${registered.id}/role`, { method: 'PATCH', cookie: viewer.cookie, body: { role: 'ADMIN' } });
   check('VIEWER PATCH /users/:id/role → 403', viewerRole.status === 403, `got ${viewerRole.status}`);
 
-  const viewerStatus = await call(`/users/${registered.id}/status`, { method: 'PATCH', token: viewer.token, body: { status: 'INACTIVE' } });
+  const viewerStatus = await call(`/users/${registered.id}/status`, { method: 'PATCH', cookie: viewer.cookie, body: { status: 'INACTIVE' } });
   check('VIEWER PATCH /users/:id/status → 403', viewerStatus.status === 403, `got ${viewerStatus.status}`);
 
-  const viewerSettings = await call('/settings', { method: 'PATCH', token: viewer.token, body: { appName: 'Pwned' } });
+  const viewerSettings = await call('/settings', { method: 'PATCH', cookie: viewer.cookie, body: { appName: 'Pwned' } });
   check('VIEWER PATCH /settings → 403', viewerSettings.status === 403, `got ${viewerSettings.status}`);
 
-  const userSettings = await call('/settings', { method: 'PATCH', token: user.token, body: { appName: 'Pwned' } });
+  const userSettings = await call('/settings', { method: 'PATCH', cookie: user.cookie, body: { appName: 'Pwned' } });
   check('USER PATCH /settings → 403', userSettings.status === 403, `got ${userSettings.status}`);
 }
 
 section('RBAC — self access');
 {
-  const own = await call(`/users/${user.user._id}`, { token: user.token });
+  const own = await call(`/users/${user.user._id}`, { cookie: user.cookie });
   check('USER GET own /users/:id → 200', own.status === 200, `got ${own.status}`);
 
-  const other = await call(`/users/${admin.user._id}`, { token: user.token });
+  const other = await call(`/users/${admin.user._id}`, { cookie: user.cookie });
   check("USER GET another user's record → 403", other.status === 403, `got ${other.status}`);
 
-  const viewerReadsAny = await call(`/users/${admin.user._id}`, { token: viewer.token });
+  const viewerReadsAny = await call(`/users/${admin.user._id}`, { cookie: viewer.cookie });
   check('VIEWER GET any /users/:id → 200', viewerReadsAny.status === 200, `got ${viewerReadsAny.status}`);
 }
 
@@ -224,38 +231,38 @@ let createdId;
 {
   const email = `crud.${Date.now()}@example.com`;
   const created = await call('/users', {
-    method: 'POST', token: admin.token,
+    method: 'POST', cookie: admin.cookie,
     body: { name: 'CRUD Target', email, password: 'Crud@1234', role: 'USER', status: 'ACTIVE' },
   });
   check('ADMIN POST /users → 201', created.status === 201, `got ${created.status} ${JSON.stringify(created.json)}`);
   createdId = created.json?.data?.user?._id;
 
-  const updated = await call(`/users/${createdId}`, { method: 'PATCH', token: admin.token, body: { name: 'CRUD Renamed' } });
+  const updated = await call(`/users/${createdId}`, { method: 'PATCH', cookie: admin.cookie, body: { name: 'CRUD Renamed' } });
   check('ADMIN PATCH /users/:id → 200', updated.status === 200, `got ${updated.status}`);
   check('update persisted', updated.json?.data?.user?.name === 'CRUD Renamed');
 
-  const roled = await call(`/users/${createdId}/role`, { method: 'PATCH', token: admin.token, body: { role: 'VIEWER' } });
+  const roled = await call(`/users/${createdId}/role`, { method: 'PATCH', cookie: admin.cookie, body: { role: 'VIEWER' } });
   check('ADMIN PATCH /users/:id/role → 200', roled.status === 200, `got ${roled.status}`);
   check('role change persisted', roled.json?.data?.user?.role === 'VIEWER');
 
-  const deact = await call(`/users/${createdId}/status`, { method: 'PATCH', token: admin.token, body: { status: 'INACTIVE' } });
+  const deact = await call(`/users/${createdId}/status`, { method: 'PATCH', cookie: admin.cookie, body: { status: 'INACTIVE' } });
   check('ADMIN PATCH /users/:id/status → 200', deact.status === 200, `got ${deact.status}`);
   check('status change persisted', deact.json?.data?.user?.status === 'INACTIVE');
 
   // Persistence: re-read from the database through a fresh request.
-  const reread = await call(`/users/${createdId}`, { token: admin.token });
+  const reread = await call(`/users/${createdId}`, { cookie: admin.cookie });
   check('changes persisted in MongoDB', reread.json?.data?.user?.name === 'CRUD Renamed' && reread.json?.data?.user?.status === 'INACTIVE');
 
-  const badId = await call('/users/not-a-valid-id', { token: admin.token });
+  const badId = await call('/users/not-a-valid-id', { cookie: admin.cookie });
   check('invalid ObjectId → 422', badId.status === 422, `got ${badId.status}`);
 
-  const missing = await call('/users/507f1f77bcf86cd799439011', { token: admin.token });
+  const missing = await call('/users/507f1f77bcf86cd799439011', { cookie: admin.cookie });
   check('unknown id → 404', missing.status === 404, `got ${missing.status}`);
 }
 
 section('Deactivated accounts are locked out');
 {
-  const target = await call(`/users/${createdId}`, { token: admin.token });
+  const target = await call(`/users/${createdId}`, { cookie: admin.cookie });
   const email = target.json?.data?.user?.email;
   const res = await call('/auth/login', { method: 'POST', body: { email, password: 'Crud@1234' } });
   check('INACTIVE user login → 403', res.status === 403, `got ${res.status}`);
@@ -263,22 +270,22 @@ section('Deactivated accounts are locked out');
 
 section('Self-protection guard rails');
 {
-  const selfDelete = await call(`/users/${admin.user._id}`, { method: 'DELETE', token: admin.token });
+  const selfDelete = await call(`/users/${admin.user._id}`, { method: 'DELETE', cookie: admin.cookie });
   check('admin cannot delete self → 400', selfDelete.status === 400, `got ${selfDelete.status}`);
 
-  const selfRole = await call(`/users/${admin.user._id}/role`, { method: 'PATCH', token: admin.token, body: { role: 'USER' } });
+  const selfRole = await call(`/users/${admin.user._id}/role`, { method: 'PATCH', cookie: admin.cookie, body: { role: 'USER' } });
   check('admin cannot demote self → 400', selfRole.status === 400, `got ${selfRole.status}`);
 
-  const selfStatus = await call(`/users/${admin.user._id}/status`, { method: 'PATCH', token: admin.token, body: { status: 'INACTIVE' } });
+  const selfStatus = await call(`/users/${admin.user._id}/status`, { method: 'PATCH', cookie: admin.cookie, body: { status: 'INACTIVE' } });
   check('admin cannot deactivate self → 400', selfStatus.status === 400, `got ${selfStatus.status}`);
 }
 
 section('Delete');
 {
-  const del = await call(`/users/${createdId}`, { method: 'DELETE', token: admin.token });
+  const del = await call(`/users/${createdId}`, { method: 'DELETE', cookie: admin.cookie });
   check('ADMIN DELETE /users/:id → 200', del.status === 200, `got ${del.status}`);
 
-  const gone = await call(`/users/${createdId}`, { token: admin.token });
+  const gone = await call(`/users/${createdId}`, { cookie: admin.cookie });
   check('deleted user is gone → 404', gone.status === 404, `got ${gone.status}`);
 }
 
@@ -287,10 +294,10 @@ section('Analytics come from the database');
   const anon = await call('/analytics/overview');
   check('anonymous /analytics/overview → 401', anon.status === 401, `got ${anon.status}`);
 
-  const forUser = await call('/analytics/overview', { token: user.token });
+  const forUser = await call('/analytics/overview', { cookie: user.cookie });
   check('USER /analytics/overview → 403', forUser.status === 403, `got ${forUser.status}`);
 
-  const res = await call('/analytics/overview', { token: admin.token });
+  const res = await call('/analytics/overview', { cookie: admin.cookie });
   check('ADMIN /analytics/overview → 200', res.status === 200, `got ${res.status}`);
 
   const s = res.json?.data?.stats;
@@ -302,23 +309,23 @@ section('Analytics come from the database');
   check('recent users populated', Array.isArray(res.json?.data?.recentUsers) && res.json.data.recentUsers.length > 0);
   check('recent activity populated with user refs', res.json?.data?.recentActivity?.[0]?.user?.name !== undefined);
 
-  const viewerAnalytics = await call('/analytics/overview', { token: viewer.token });
+  const viewerAnalytics = await call('/analytics/overview', { cookie: viewer.cookie });
   check('VIEWER /analytics/overview → 200 (read-only allowed)', viewerAnalytics.status === 200, `got ${viewerAnalytics.status}`);
 
-  const mine = await call('/analytics/me', { token: user.token });
+  const mine = await call('/analytics/me', { cookie: user.cookie });
   check('USER /analytics/me → 200', mine.status === 200, `got ${mine.status}`);
   check('personal dashboard has real figures', typeof mine.json?.data?.totalActions === 'number');
 }
 
 section('Activity logging');
 {
-  const forUser = await call('/activity', { token: user.token });
+  const forUser = await call('/activity', { cookie: user.cookie });
   check('USER GET /activity → 403', forUser.status === 403, `got ${forUser.status}`);
 
-  const asViewer = await call('/activity', { token: viewer.token });
+  const asViewer = await call('/activity', { cookie: viewer.cookie });
   check('VIEWER GET /activity → 200 (read-only)', asViewer.status === 200, `got ${asViewer.status}`);
 
-  const res = await call('/activity?limit=50', { token: admin.token });
+  const res = await call('/activity?limit=50', { cookie: admin.cookie });
   check('ADMIN GET /activity → 200', res.status === 200, `got ${res.status}`);
 
   const items = res.json?.data ?? [];
@@ -331,17 +338,17 @@ section('Activity logging');
   check('user deletion was logged', /deleted user/.test(descriptions));
   check('role change was logged', /changed .*role from USER to VIEWER/.test(descriptions));
 
-  const loginFiltered = await call('/activity?action=LOGIN&limit=5', { token: admin.token });
+  const loginFiltered = await call('/activity?action=LOGIN&limit=5', { cookie: admin.cookie });
   check('activity filter by action works', loginFiltered.json?.data?.every((i) => i.action === 'LOGIN'));
 
-  const mine = await call('/activity/me', { token: user.token });
+  const mine = await call('/activity/me', { cookie: user.cookie });
   check('USER GET /activity/me → 200', mine.status === 200, `got ${mine.status}`);
   check('own activity is scoped to the caller', mine.json?.data?.length > 0);
 }
 
 section('Search, filter, sort, pagination');
 {
-  const all = await call('/users?limit=100', { token: admin.token });
+  const all = await call('/users?limit=100', { cookie: admin.cookie });
   const directory = all.json?.data ?? [];
   const total = all.json?.pagination?.total ?? 0;
 
@@ -350,7 +357,7 @@ section('Search, filter, sort, pagination');
   const sample = directory[0];
   if (sample) {
     const term = sample.name.split(' ')[0];
-    const search = await call(`/users?search=${encodeURIComponent(term)}`, { token: admin.token });
+    const search = await call(`/users?search=${encodeURIComponent(term)}`, { cookie: admin.cookie });
     check(
       'search matches by name',
       search.json?.data?.some((u) => u.name.toLowerCase().includes(term.toLowerCase())),
@@ -360,27 +367,27 @@ section('Search, filter, sort, pagination');
     skip('search matches by name', 'directory is empty');
   }
 
-  const byRole = await call('/users?role=ADMIN&limit=100', { token: admin.token });
+  const byRole = await call('/users?role=ADMIN&limit=100', { cookie: admin.cookie });
   check(
     'filter by role',
     byRole.json?.data?.every((u) => u.role === 'ADMIN') && byRole.json.data.length > 0,
     `got ${byRole.json?.data?.length} rows`,
   );
 
-  const byStatus = await call('/users?status=ACTIVE&limit=100', { token: admin.token });
+  const byStatus = await call('/users?status=ACTIVE&limit=100', { cookie: admin.cookie });
   check(
     'filter by status',
     byStatus.json?.data?.every((u) => u.status === 'ACTIVE') && byStatus.json.data.length > 0,
   );
 
-  const sorted = await call('/users?sortBy=name&sortOrder=asc&limit=100', { token: admin.token });
+  const sorted = await call('/users?sortBy=name&sortOrder=asc&limit=100', { cookie: admin.cookie });
   const names = sorted.json?.data?.map((u) => u.name) ?? [];
   check('sort by name asc', JSON.stringify(names) === JSON.stringify([...names].sort((a, b) => a.localeCompare(b))));
 
   if (total >= 4) {
     const size = 2;
-    const p1 = await call(`/users?page=1&limit=${size}`, { token: admin.token });
-    const p2 = await call(`/users?page=2&limit=${size}`, { token: admin.token });
+    const p1 = await call(`/users?page=1&limit=${size}`, { cookie: admin.cookie });
+    const p2 = await call(`/users?page=2&limit=${size}`, { cookie: admin.cookie });
     check('pagination returns the requested page size', p1.json?.data?.length === size && p2.json?.data?.length === size);
     check('pages do not overlap', !p1.json.data.some((a) => p2.json.data.some((b) => a._id === b._id)));
     check(
@@ -391,7 +398,7 @@ section('Search, filter, sort, pagination');
     skip('pagination checks', `needs at least 4 users, found ${total}`);
   }
 
-  const overLimit = await call('/users?limit=5000', { token: admin.token });
+  const overLimit = await call('/users?limit=5000', { cookie: admin.cookie });
   check('limit is capped → 422', overLimit.status === 422, `got ${overLimit.status}`);
 }
 
@@ -418,17 +425,17 @@ section('Password flows');
   const oldPassword = await call('/auth/login', { method: 'POST', body: { email: registered.email, password: 'Smoke@1234' } });
   check('old password no longer works → 401', oldPassword.status === 401, `got ${oldPassword.status}`);
 
-  const staleToken = await call('/auth/me', { token: registered.token });
-  check('token issued before the reset is rejected → 401', staleToken.status === 401, `got ${staleToken.status}`);
+  const staleSession = await call('/auth/me', { cookie: registered.cookie });
+  check('session issued before the reset is rejected → 401', staleSession.status === 401, `got ${staleSession.status}`);
 
   const changed = await call('/auth/change-password', {
-    method: 'POST', token: relogin.json.data.token,
+    method: 'POST', cookie: relogin.cookie,
     body: { currentPassword: 'Fresh@1234', newPassword: 'Changed@1234', confirmPassword: 'Changed@1234' },
   });
   check('POST /auth/change-password → 200', changed.status === 200, `got ${changed.status} ${JSON.stringify(changed.json)}`);
 
   const wrongCurrent = await call('/auth/change-password', {
-    method: 'POST', token: (await login(registered.email, 'Changed@1234')).token,
+    method: 'POST', cookie: (await login(registered.email, 'Changed@1234')).cookie,
     body: { currentPassword: 'nope', newPassword: 'Another@1234' },
   });
   check('change-password with wrong current → 400', wrongCurrent.status === 400, `got ${wrongCurrent.status}`);
@@ -436,14 +443,14 @@ section('Password flows');
 
 section('Settings');
 {
-  const read = await call('/settings', { token: admin.token });
+  const read = await call('/settings', { cookie: admin.cookie });
   check('ADMIN GET /settings → 200', read.status === 200, `got ${read.status}`);
 
   const pub = await call('/settings/public');
   check('GET /settings/public is unauthenticated → 200', pub.status === 200, `got ${pub.status}`);
   check('public settings omit operational fields', pub.json?.data?.sessionTimeoutMinutes === undefined);
 
-  const updated = await call('/settings', { method: 'PATCH', token: admin.token, body: { appName: 'Gatekeeper', sessionTimeoutMinutes: 90 } });
+  const updated = await call('/settings', { method: 'PATCH', cookie: admin.cookie, body: { appName: 'Gatekeeper', sessionTimeoutMinutes: 90 } });
   check('ADMIN PATCH /settings → 200', updated.status === 200, `got ${updated.status}`);
   check('settings change persisted', updated.json?.data?.settings?.sessionTimeoutMinutes === 90);
 }
@@ -463,10 +470,10 @@ section('Security headers, injection, logout');
   });
   check('operator injection on login is rejected', inject.status === 422 || inject.status === 401, `got ${inject.status}`);
 
-  const notFound = await call('/does-not-exist', { token: admin.token });
+  const notFound = await call('/does-not-exist', { cookie: admin.cookie });
   check('unknown route → 404', notFound.status === 404, `got ${notFound.status}`);
 
-  const out = await call('/auth/logout', { method: 'POST', token: admin.token });
+  const out = await call('/auth/logout', { method: 'POST', cookie: admin.cookie });
   check('POST /auth/logout → 200', out.status === 200, `got ${out.status}`);
   check('logout clears the auth cookie', /gatekeeper_token=;/.test(out.setCookie || ''), out.setCookie);
 }
