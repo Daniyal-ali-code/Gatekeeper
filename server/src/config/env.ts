@@ -14,7 +14,7 @@ const envSchema = z.object({
 
   JWT_SECRET: z.string().min(1).default('dev-only-insecure-secret-change-me-please-32'),
   JWT_EXPIRES_IN: z.string().default('7d'),
-  JWT_COOKIE_NAME: z.string().default('uap_token'),
+  JWT_COOKIE_NAME: z.string().default('gatekeeper_token'),
   RESET_TOKEN_EXPIRES_IN_MINUTES: z.coerce.number().int().positive().default(30),
 
   CLIENT_URL: z.string().default('http://localhost:5173'),
