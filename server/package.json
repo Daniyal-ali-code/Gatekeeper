@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "create-admin": "tsx src/scripts/createAdmin.ts",
     "create-admin:prod": "node dist/scripts/createAdmin.js",
+    "seed:verification": "tsx src/scripts/seedVerification.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
