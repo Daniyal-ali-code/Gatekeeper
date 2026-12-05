@@ -444,6 +444,8 @@ section('Password flows');
     body: { currentPassword: 'Fresh@1234', newPassword: 'Changed@1234', confirmPassword: 'Changed@1234' },
   });
   check('POST /auth/change-password → 200', changed.status === 200, `got ${changed.status} ${JSON.stringify(changed.json)}`);
+  const staleAfterChange = await call('/auth/me', { cookie: (relogin.setCookie || '').split(';')[0] });
+  check('session issued before password change is revoked → 401', staleAfterChange.status === 401, `got ${staleAfterChange.status}`);
 
   const wrongCurrent = await call('/auth/change-password', {
     method: 'POST', cookie: (await login(registered.email, 'Changed@1234')).cookie,
