@@ -6,6 +6,7 @@ import {
   Clock,
   Fingerprint,
   Mail,
+  MapPin,
   Pencil,
   Shield,
   Trash2,
@@ -100,6 +101,7 @@ export default function AdminUserDetailPage() {
 
   const facts = [
     { icon: Mail, label: 'Email address', value: user.email },
+    { icon: MapPin, label: 'City / Area', value: user.location || 'Not provided' },
     { icon: Fingerprint, label: 'User ID', value: user._id, mono: true },
     { icon: Clock, label: 'Last sign-in', value: formatRelative(user.lastLogin) },
     { icon: CalendarDays, label: 'Member since', value: formatDateTime(user.createdAt) },
