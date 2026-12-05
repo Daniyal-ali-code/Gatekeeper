@@ -348,7 +348,7 @@ and resets its password** — which makes it a lockout-recovery tool as well.
 Once you can sign in, create everyone else from **Admin → Users**, where you can assign
 roles and statuses directly.
 
- > The application database starts empty; no demo accounts are inserted automatically. The
+> The application database starts empty; no demo accounts are inserted automatically. The
 > opt-in verification seeder creates fictional Pakistani test accounts only for CI/disposable
 > development databases and refuses to run in production. Normal application records are created
 > through registration or administrator actions.
