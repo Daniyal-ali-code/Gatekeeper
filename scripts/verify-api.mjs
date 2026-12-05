@@ -136,6 +136,15 @@ let cookieName;
   const me = await call('/auth/me', { cookie: admin.cookie });
   check('GET /auth/me with the session cookie → 200', me.status === 200, `got ${me.status}`);
   check('/auth/me returns the right identity', me.json?.data?.user?.email === ACCOUNTS.admin.email);
+  const profile = await call('/auth/profile', {
+    method: 'PATCH',
+    cookie: user.cookie,
+    body: { name: 'Ayesha Siddiqui', location: 'Gulshan-e-Iqbal, Karachi, Pakistan' },
+  });
+  check('USER PATCH /auth/profile → 200', profile.status === 200, `got ${profile.status}`);
+  check('personal profile location is saved', profile.json?.data?.user?.location === 'Gulshan-e-Iqbal, Karachi, Pakistan');
+  const refreshedProfile = await call('/auth/me', { cookie: user.cookie });
+  check('profile changes persist after a fresh request', refreshedProfile.json?.data?.user?.location === 'Gulshan-e-Iqbal, Karachi, Pakistan');
 
   const bearerOnly = await call('/auth/me', { authorization: 'Bearer garbage.token.value' });
   check('Authorization header alone is rejected → 401', bearerOnly.status === 401, `got ${bearerOnly.status}`);
@@ -153,7 +162,7 @@ let registered;
   const email = `smoke.${Date.now()}@example.com`;
   const res = await call('/auth/register', {
     method: 'POST',
-    body: { name: 'Smoke Test', email, password: 'Smoke@1234', confirmPassword: 'Smoke@1234' },
+    body: { name: 'Amina Khan', email, password: 'Smoke@1234', confirmPassword: 'Smoke@1234' },
   });
   check('POST /auth/register → 201', res.status === 201, `got ${res.status} ${JSON.stringify(res.json)}`);
   check('new account defaults to USER role', res.json?.data?.user?.role === 'USER');
@@ -234,14 +243,14 @@ let createdId;
   const email = `crud.${Date.now()}@example.com`;
   const created = await call('/users', {
     method: 'POST', cookie: admin.cookie,
-    body: { name: 'CRUD Target', email, password: 'Crud@1234', role: 'USER', status: 'ACTIVE' },
+    body: { name: 'Bilal Ahmed', email, password: 'Crud@1234', role: 'USER', status: 'ACTIVE', location: 'DHA Phase 6, Karachi, Pakistan' },
   });
   check('ADMIN POST /users → 201', created.status === 201, `got ${created.status} ${JSON.stringify(created.json)}`);
   createdId = created.json?.data?.user?._id;
 
-  const updated = await call(`/users/${createdId}`, { method: 'PATCH', cookie: admin.cookie, body: { name: 'CRUD Renamed' } });
+  const updated = await call(`/users/${createdId}`, { method: 'PATCH', cookie: admin.cookie, body: { name: 'Bilal Ahmed Khan', location: 'Clifton, Karachi, Pakistan' } });
   check('ADMIN PATCH /users/:id → 200', updated.status === 200, `got ${updated.status}`);
-  check('update persisted', updated.json?.data?.user?.name === 'CRUD Renamed');
+  check('update persisted', updated.json?.data?.user?.name === 'Bilal Ahmed Khan' && updated.json?.data?.user?.location === 'Clifton, Karachi, Pakistan');
 
   const roled = await call(`/users/${createdId}/role`, { method: 'PATCH', cookie: admin.cookie, body: { role: 'VIEWER' } });
   check('ADMIN PATCH /users/:id/role → 200', roled.status === 200, `got ${roled.status}`);
@@ -253,7 +262,7 @@ let createdId;
 
   // Persistence: re-read from the database through a fresh request.
   const reread = await call(`/users/${createdId}`, { cookie: admin.cookie });
-  check('changes persisted in MongoDB', reread.json?.data?.user?.name === 'CRUD Renamed' && reread.json?.data?.user?.status === 'INACTIVE');
+  check('changes persisted in MongoDB', reread.json?.data?.user?.name === 'Bilal Ahmed Khan' && reread.json?.data?.user?.status === 'INACTIVE' && reread.json?.data?.user?.location === 'Clifton, Karachi, Pakistan');
 
   const badId = await call('/users/not-a-valid-id', { cookie: admin.cookie });
   check('invalid ObjectId → 422', badId.status === 422, `got ${badId.status}`);
@@ -336,7 +345,7 @@ section('Activity logging');
 
   // The CRUD block above must have produced audit rows.
   const descriptions = items.map((i) => i.description).join(' | ');
-  check('user creation was logged', /created user CRUD Target/.test(descriptions), descriptions.slice(0, 200));
+  check('user creation was logged', /created user Bilal Ahmed/.test(descriptions), descriptions.slice(0, 200));
   check('user deletion was logged', /deleted user/.test(descriptions));
   check('role change was logged', /changed .*role from USER to VIEWER/.test(descriptions));
 
