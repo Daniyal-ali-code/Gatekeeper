@@ -32,13 +32,14 @@ async function run(): Promise<void> {
   await connectDatabase();
 
   for (const account of accounts) {
-    const existing = await User.findOne({ email: account.email });
+    const existing = await User.findOne({ email: account.email }).select('+tokenVersion');
     if (existing) {
       existing.name = account.name;
       existing.role = account.role;
       existing.status = 'ACTIVE';
       existing.location = account.location;
       existing.password = password;
+      existing.tokenVersion += 1;
       await existing.save();
     } else {
       await User.create({
