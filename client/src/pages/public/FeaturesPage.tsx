@@ -57,8 +57,8 @@ const CAPABILITIES = [
   {
     icon: KeyRound,
     title: 'Authentication',
-    description: 'bcrypt hashing, JWTs in httpOnly cookies, and a full password recovery flow.',
-    points: ['bcrypt at 12 rounds', 'httpOnly cookie sessions', 'Forgot and reset password', 'Instant token revocation'],
+    description: 'bcrypt hashing, JWT authentication with an httpOnly cookie, and a password recovery flow.',
+    points: ['bcrypt at 12 rounds', 'httpOnly cookie sessions', 'Password reset flow (email delivery needs provider integration)', 'Instant token revocation'],
   },
   {
     icon: ServerCog,
@@ -92,48 +92,6 @@ const SECURITY = [
     title: 'Brute force is throttled',
     description:
       'Credential endpoints carry a tighter rate limit than the rest of the API, and failed sign-ins never reveal whether an email exists.',
-  },
-];
-
-const PLANS = [
-  {
-    name: 'Starter',
-    price: '$0',
-    cadence: 'forever',
-    description: 'For small teams getting their access model in order.',
-    features: ['Up to 25 users', 'All three roles', 'Audit log (30 days)', 'Community support'],
-    cta: 'Get started',
-    highlighted: false,
-  },
-  {
-    name: 'Growth',
-    price: '$49',
-    cadence: 'per month',
-    description: 'For organisations that answer to an auditor.',
-    features: [
-      'Unlimited users',
-      'Full audit retention',
-      'Advanced analytics',
-      'API access',
-      'Priority support',
-    ],
-    cta: 'Start free trial',
-    highlighted: true,
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom',
-    cadence: 'annual',
-    description: 'For regulated environments with bespoke requirements.',
-    features: [
-      'Everything in Growth',
-      'SSO and SCIM',
-      'Custom roles',
-      'Dedicated environment',
-      'SLA and onboarding',
-    ],
-    cta: 'Contact sales',
-    highlighted: false,
   },
 ];
 
@@ -247,7 +205,7 @@ export default function FeaturesPage() {
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Defence in depth</h2>
           <p className="mt-4 text-muted-foreground">
-            Four layers, each of which would be enough on its own to stop the common failures.
+            Each safeguard addresses a different failure mode; they are designed to work together.
           </p>
         </div>
 
@@ -268,55 +226,53 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="border-t bg-muted/30 py-20 lg:py-28">
+      {/* Deployment model */}
+      <section id="deployment" className="border-t bg-muted/30 py-20 lg:py-28">
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="secondary" className="mb-4">
-              Pricing
+              Deployment
             </Badge>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Straightforward plans</h2>
-            <p className="mt-4 text-muted-foreground">Start free. Upgrade when your auditor asks.</p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Self-hosted and configured by the operator
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Gatekeeper is a project you run in your own environment. It does not include hosted
+              subscription plans, managed infrastructure or bundled third-party services.
+            </p>
           </div>
 
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
-            {PLANS.map((plan) => (
-              <Card
-                key={plan.name}
-                className={
-                  plan.highlighted
-                    ? 'relative border-primary shadow-lg lg:-translate-y-3'
-                    : 'relative'
-                }
-              >
-                {plan.highlighted && (
-                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">Most popular</Badge>
-                )}
-                <CardContent className="flex h-full flex-col p-6">
-                  <h3 className="font-semibold">{plan.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
-                  <p className="mt-6">
-                    <span className="text-4xl font-extrabold tracking-tight">{plan.price}</span>
-                    <span className="ml-2 text-sm text-muted-foreground">{plan.cadence}</span>
-                  </p>
-                  <ul className="mt-6 flex-1 space-y-2.5 border-t pt-6">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm">
-                        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                        <span className="text-muted-foreground">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button
-                    asChild
-                    className="mt-6 w-full"
-                    variant={plan.highlighted ? 'default' : 'outline'}
-                  >
-                    <Link to={plan.name === 'Enterprise' ? '/contact' : '/register'}>{plan.cta}</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            <Card>
+              <CardContent className="p-6">
+                <Database className="size-6 text-primary" aria-hidden />
+                <h3 className="mt-4 font-semibold">Your database</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Connect a local MongoDB instance or your own MongoDB Atlas cluster through the
+                  server environment configuration.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <ServerCog className="size-6 text-primary" aria-hidden />
+                <h3 className="mt-4 font-semibold">Your runtime</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Run the Express API and React client locally or deploy them to infrastructure
+                  that you manage.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <KeyRound className="size-6 text-primary" aria-hidden />
+                <h3 className="mt-4 font-semibold">Your integrations</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Configure production secrets and connect an email provider if password-reset
+                  delivery is required. No external provider is bundled.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -342,7 +298,7 @@ export default function FeaturesPage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/contact">Book a walkthrough</Link>
+                <Link to="/contact">Read about the project</Link>
               </Button>
             </div>
           </CardContent>
