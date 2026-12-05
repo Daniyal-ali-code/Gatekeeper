@@ -7,7 +7,7 @@
  * sample data.
  *
  * Usage:
- *   npm run create-admin -- --name "Jane Doe" --email jane@acme.com --password 'S3cure!Pass'
+ *   npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
  *
  * Or, to keep the password out of your shell history, set them in `.env`:
  *   ADMIN_NAME=Jane Doe
