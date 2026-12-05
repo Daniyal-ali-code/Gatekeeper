@@ -132,6 +132,7 @@ let cookieName;
   check('admin login sets httpOnly cookie', admin.cookie.startsWith(`${cookieName}=`) && /HttpOnly/i.test(admin.setCookie || ''));
   check('roles are correct', admin.user.role === 'ADMIN' && user.user.role === 'USER' && viewer.user.role === 'VIEWER');
   check('password hash never returned', admin.user.password === undefined);
+  check('session version is never returned', admin.user.tokenVersion === undefined);
 
   const me = await call('/auth/me', { cookie: admin.cookie });
   check('GET /auth/me with the session cookie → 200', me.status === 200, `got ${me.status}`);
@@ -263,6 +264,15 @@ let createdId;
   // Persistence: re-read from the database through a fresh request.
   const reread = await call(`/users/${createdId}`, { cookie: admin.cookie });
   check('changes persisted in MongoDB', reread.json?.data?.user?.name === 'Bilal Ahmed Khan' && reread.json?.data?.user?.status === 'INACTIVE' && reread.json?.data?.user?.location === 'Clifton, Karachi, Pakistan');
+  const beforeAdminReset = await login(email, 'Crud@1234');
+  const adminPasswordReset = await call(`/users/${createdId}`, {
+    method: 'PATCH', cookie: admin.cookie, body: { password: 'AdminReset@1234' },
+  });
+  check('ADMIN can reset another user password → 200', adminPasswordReset.status === 200, `got ${adminPasswordReset.status}`);
+  const revokedByAdmin = await call('/auth/me', { cookie: beforeAdminReset.cookie });
+  check('administrator password reset revokes the old session → 401', revokedByAdmin.status === 401, `got ${revokedByAdmin.status}`);
+  const afterAdminReset = await login(email, 'AdminReset@1234');
+  check('user can sign in with the administrator-reset password', Boolean(afterAdminReset.cookie));
 
   const badId = await call('/users/not-a-valid-id', { cookie: admin.cookie });
   check('invalid ObjectId → 422', badId.status === 422, `got ${badId.status}`);
