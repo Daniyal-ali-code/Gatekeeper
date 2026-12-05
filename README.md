@@ -520,7 +520,7 @@ Beyond role checks, the API refuses operations that would break the system:
 ## Security
 
 - **Password hashing** — bcrypt, 12 rounds. Plain-text passwords are never stored or logged.
-- **JWT** — signed and issuer-checked; a per-user session version revokes all existing sessions after password changes, resets or administrator-issued password replacements.
+- **JWT** — signed and issuer-checked; a per-user session version revokes all existing sessions after password changes, resets or administrator-issued password replacements. Tokens issued before the session-version upgrade require users to sign in again once.
 - **HTTP security headers** — Helmet, with `X-Powered-By` disabled.
 - **CORS and CSRF origin checks** — credentialed requests use an explicit origin allow-list; state-changing browser requests from other origins are rejected.
 - **Rate limiting** — a broad limit across the API plus a tighter one on credential endpoints.
