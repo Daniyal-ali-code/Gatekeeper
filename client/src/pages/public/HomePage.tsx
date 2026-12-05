@@ -172,16 +172,20 @@ export default function HomePage() {
                 <span className="size-3 rounded-full bg-warning/60" />
                 <span className="size-3 rounded-full bg-success/60" />
                 <span className="ml-3 truncate text-xs text-muted-foreground">
-                  nexusportal.app/admin/dashboard
+                  gatekeeper.local/admin/dashboard
                 </span>
+              </div>
+
+              <div className="border-b px-4 py-2 text-xs text-muted-foreground sm:px-6">
+                Illustrative preview — figures below are sample values, not live account data.
               </div>
 
               <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-4">
                 {[
-                  { label: 'Total users', value: '2,847', tone: 'text-primary' },
-                  { label: 'Active', value: '2,613', tone: 'text-success' },
-                  { label: 'Admins', value: '12', tone: 'text-brand-3' },
-                  { label: 'Events today', value: '431', tone: 'text-brand-2' },
+                  { label: 'Total users', value: '128', tone: 'text-primary' },
+                  { label: 'Active', value: '116', tone: 'text-success' },
+                  { label: 'Admins', value: '4', tone: 'text-brand-3' },
+                  { label: 'Events today', value: '27', tone: 'text-brand-2' },
                 ].map((tile) => (
                   <div key={tile.label} className="rounded-xl border bg-background p-4">
                     <p className="text-xs text-muted-foreground">{tile.label}</p>
