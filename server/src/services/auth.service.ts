@@ -132,7 +132,7 @@ export async function changePassword(
   input: ChangePasswordInput,
   req: Request,
 ): Promise<void> {
-  const user = await User.findById(userId).select('+password');
+  const user = await User.findById(userId).select('+password +tokenVersion');
   if (!user) throw ApiError.notFound('Account not found.');
 
   const matches = await user.comparePassword(input.currentPassword);
