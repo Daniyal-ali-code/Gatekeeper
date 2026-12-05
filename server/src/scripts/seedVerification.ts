@@ -39,7 +39,7 @@ async function run(): Promise<void> {
       existing.status = 'ACTIVE';
       existing.location = account.location;
       existing.password = password;
-      existing.tokenVersion += 1;
+      existing.tokenVersion = (existing.tokenVersion ?? 0) + 1;
       await existing.save();
     } else {
       await User.create({
