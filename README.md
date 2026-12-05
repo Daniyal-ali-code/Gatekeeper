@@ -81,7 +81,7 @@ by Express middleware with a `401` or `403`.
 | Client state | Zustand (auth, theme, UI shell) |
 | Forms | React Hook Form + Zod resolvers |
 | Validation | Zod (shared shape on both client and server) |
-| Auth | JWT in an httpOnly cookie, Bearer header fallback |
+| Auth | JWT in an httpOnly cookie; no browser-readable access token |
 | Passwords | bcrypt (via `bcryptjs`, 12 rounds) |
 | HTTP client | Axios with request/response interceptors |
 | Charts | Recharts with a CVD-validated colour palette |
@@ -431,19 +431,22 @@ All routes are prefixed with `/api/v1`. Successful responses use
 
 ## Authentication
 
-1. On sign-in the server issues a JWT and sets it as an **httpOnly, SameSite cookie**. The
-   token is also returned in the response body and mirrored into `localStorage`, then sent
-   as a `Bearer` header — this keeps the app working when the API is on a different site and
-   third-party cookies are blocked.
-2. `authenticate` middleware verifies the token and then **re-loads the user from the
-   database on every request**. A deactivated, deleted or re-roled account therefore takes
+1. On registration or sign-in the server sets the JWT in an **httpOnly, SameSite cookie**.
+   The access token is not returned in the JSON response and is never copied into
+   `localStorage` or exposed to browser JavaScript. The client sends the cookie with
+   credentialed requests.
+2. State-changing requests carrying a browser `Origin` header are restricted to the
+   configured `CLIENT_URL` allow-list. This complements CORS by rejecting cross-origin
+   form submissions as well as disallowed scripted requests.
+3. `authenticate` middleware reads the cookie, verifies the JWT and **re-loads the user from
+   the database on every request**. A deactivated, deleted or re-roled account therefore takes
    effect immediately rather than whenever the token happens to expire.
-3. Passwords are hashed with bcrypt at 12 rounds by a Mongoose pre-save hook. The `password`
+4. Passwords are hashed with bcrypt at 12 rounds by a Mongoose pre-save hook. The `password`
    field is `select: false`, so it is excluded from queries unless explicitly requested, and
    is stripped again in `toJSON`.
-4. Changing or resetting a password stamps `passwordChangedAt`. Any token issued before that
+5. Changing or resetting a password stamps `passwordChangedAt`. Any token issued before that
    moment is rejected, which signs the user out everywhere.
-5. Sessions survive a page reload because the app calls `GET /auth/me` on boot rather than
+6. Sessions survive a page reload because the app calls `GET /auth/me` on boot rather than
    trusting anything stored in the browser.
 
 ### Forgot / reset password
@@ -502,7 +505,7 @@ Beyond role checks, the API refuses operations that would break the system:
 - **Password hashing** — bcrypt, 12 rounds. Plain-text passwords are never stored or logged.
 - **JWT** — signed and issuer-checked; invalidated on password change.
 - **HTTP security headers** — Helmet, with `X-Powered-By` disabled.
-- **CORS** — explicit origin allow-list with credentials enabled.
+- **CORS and CSRF origin checks** — credentialed requests use an explicit origin allow-list; state-changing browser requests from other origins are rejected.
 - **Rate limiting** — a broad limit across the API plus a tighter one on credential endpoints.
 - **Input validation** — Zod schemas parse and *replace* `body`, `query` and `params`, so
   controllers only ever see validated, coerced data.
