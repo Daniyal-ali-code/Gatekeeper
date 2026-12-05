@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80, 'Name is too long'),
   avatar: z.string().trim().url('Avatar must be a valid URL').or(z.literal('')),
+  location: z.string().trim().max(120, 'Location is too long'),
 });
 
 const passwordSchema = z
@@ -66,7 +67,7 @@ export default function ProfilePage() {
 
   const profileForm = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: '', avatar: '' },
+    defaultValues: { name: '', avatar: '', location: '' },
   });
 
   const passwordForm = useForm<PasswordForm>({
@@ -76,7 +77,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user) return;
-    profileForm.reset({ name: user.name, avatar: user.avatar ?? '' });
+    profileForm.reset({ name: user.name, avatar: user.avatar ?? '', location: user.location ?? '' });
   }, [user, profileForm]);
 
   const newPassword = passwordForm.watch('newPassword') ?? '';
@@ -85,10 +86,11 @@ export default function ProfilePage() {
 
   const onSaveProfile = (values: ProfileForm): void => {
     updateProfile.mutate(
-      { name: values.name, avatar: values.avatar.trim() || null },
+      { name: values.name, avatar: values.avatar.trim() || null, location: values.location.trim() },
       { onSuccess: (result) => profileForm.reset({
           name: result.data.user.name,
           avatar: result.data.user.avatar ?? '',
+          location: result.data.user.location ?? '',
         }) },
     );
   };
@@ -115,6 +117,7 @@ export default function ProfilePage() {
           <div className="min-w-0 flex-1 space-y-2">
             <h2 className="truncate text-xl font-semibold">{user.name}</h2>
             <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+            {user.location && <p className="text-sm text-muted-foreground">{user.location}</p>}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <RoleBadge role={user.role} />
               <StatusBadge status={user.status} />
@@ -171,6 +174,24 @@ export default function ProfilePage() {
                       Contact an administrator to change this.
                     </p>
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="profile-location">City / Area</Label>
+                  <Input
+                    id="profile-location"
+                    placeholder="Gulshan-e-Iqbal, Karachi, Pakistan"
+                    invalid={Boolean(profileForm.formState.errors.location)}
+                    {...profileForm.register('location')}
+                  />
+                  {profileForm.formState.errors.location && (
+                    <p className="text-sm text-destructive">
+                      {profileForm.formState.errors.location.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Add your neighbourhood, city or district. You can use any location.
+                  </p>
                 </div>
 
                 <div className="space-y-2">
