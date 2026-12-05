@@ -52,6 +52,7 @@ export const changePasswordSchema = z
 export const updateProfileSchema = z.object({
   name: nameSchema.optional(),
   avatar: z.string().trim().url('Avatar must be a valid URL').or(z.literal('')).nullish(),
+  location: z.string().trim().max(120, 'Location must be at most 120 characters').optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
