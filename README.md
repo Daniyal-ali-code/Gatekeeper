@@ -1,6 +1,6 @@
-# Gatekeeper — MERN User Administration Platform
+# Gatekeeper — Secure Identity & Access Management
 
-A production-ready **MERN + TypeScript** application for managing users, roles and audit
+A **MERN + TypeScript** application for managing users, roles and audit
 history. It ships a public marketing website, a complete authentication system, and three
 separate role-based portals — all backed by a real Express API and a real MongoDB database.
 
@@ -76,7 +76,7 @@ by Express middleware with a `401` or `403`.
 | Backend | Node.js + Express 4 + TypeScript |
 | Frontend | React 18 + TypeScript + Vite 6 |
 | Styling | Tailwind CSS 3 + shadcn/ui-style components on Radix primitives |
-| Routing | React Router 6 (with role guards and route-level code splitting) |
+| Routing | React Router 7 (with role guards and route-level code splitting) |
 | Server state | TanStack Query 5 |
 | Client state | Zustand (auth, theme, UI shell) |
 | Forms | React Hook Form + Zod resolvers |
@@ -237,13 +237,13 @@ sudo apt install -y mongodb-org && sudo systemctl start mongod
 Then set:
 
 ```
-MONGODB_URI=mongodb://127.0.0.1:27017/user_admin_portal
+MONGODB_URI=mongodb://127.0.0.1:27017/gatekeeper
 ```
 
 **Docker**
 
 ```bash
-docker run -d --name nexus-mongo -p 27017:27017 -v nexus-mongo-data:/data/db mongo:7
+docker run -d --name gatekeeper-mongo -p 27017:27017 -v gatekeeper-mongo-data:/data/db mongo:7
 ```
 
 **MongoDB Atlas**
@@ -251,11 +251,11 @@ docker run -d --name nexus-mongo -p 27017:27017 -v nexus-mongo-data:/data/db mon
 Create a free cluster, add your IP to the access list, and use the connection string:
 
 ```
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/user_admin_portal
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/gatekeeper
 ```
 
 > With Atlas, remember the database name goes **before** the query string:
-> `...mongodb.net/user_admin_portal?retryWrites=true&w=majority`. Without it, documents land
+> `...mongodb.net/gatekeeper?retryWrites=true&w=majority`. Without it, documents land
 > in a database called `test`.
 
 ---
@@ -269,7 +269,7 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/user_admin_por
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `PORT` | `5000` | API port |
 | `API_PREFIX` | `/api/v1` | Versioned API mount point |
-| `MONGODB_URI` | `mongodb://127.0.0.1:27017/user_admin_portal` | Connection string |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/gatekeeper` | Connection string |
 | `JWT_SECRET` | — | **Required.** Min 32 chars in production |
 | `JWT_EXPIRES_IN` | `7d` | Token lifetime (`7d`, `12h`, `30m`…) |
 | `JWT_COOKIE_NAME` | `uap_token` | Name of the httpOnly auth cookie |
@@ -484,7 +484,7 @@ to end, and the UI links straight to the reset screen.
 | `/`, `/about`, `/features`, `/contact` | None | — |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Signed out | Redirected to their portal |
 | `/admin/*` | `ADMIN` | `/login` if signed out, `/forbidden` if wrong role |
-| `/user/*` | `USER` | `/login` if signed out, `/forbidden` if wrong role |
+| `/user/*` | `ADMIN` or `USER` | `/login` if signed out, `/forbidden` if wrong role |
 | `/viewer/*` | `VIEWER` | `/login` if signed out, `/forbidden` if wrong role |
 
 ### Guard rails
