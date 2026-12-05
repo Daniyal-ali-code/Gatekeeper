@@ -33,18 +33,16 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
     throw ApiError.unauthorized(message);
   }
 
-  const user = await User.findById(payload.sub);
+  const user = await User.findById(payload.sub).select('+tokenVersion');
   if (!user) throw ApiError.unauthorized('This account no longer exists.');
   if (user.status === 'INACTIVE') {
     throw ApiError.forbidden('Your account has been deactivated. Contact an administrator.');
   }
 
-  // Tokens issued before the last password change are no longer trusted.
-  if (user.passwordChangedAt) {
-    const tokenIssuedAt = (payload as { iat?: number }).iat;
-    if (tokenIssuedAt && user.passwordChangedAt.getTime() > tokenIssuedAt * 1000) {
-      throw ApiError.unauthorized('Password was changed recently. Please sign in again.');
-    }
+  // A version mismatch revokes every session issued before a password reset,
+  // password change or administrator-issued password replacement.
+  if (payload.ver !== (user.tokenVersion ?? 0)) {
+    throw ApiError.unauthorized('Your session has been revoked. Please sign in again.');
   }
 
   req.user = {
@@ -68,8 +66,8 @@ export const optionalAuthenticate = asyncHandler(
 
     try {
       const payload = verifyAccessToken(token);
-      const user = await User.findById(payload.sub);
-      if (user && user.status === 'ACTIVE') {
+      const user = await User.findById(payload.sub).select('+tokenVersion');
+      if (user && user.status === 'ACTIVE' && payload.ver === (user.tokenVersion ?? 0)) {
         req.user = {
           id: user._id.toString(),
           email: user.email,
