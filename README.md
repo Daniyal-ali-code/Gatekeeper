@@ -586,17 +586,18 @@ The API ships with an end-to-end verification script that exercises the whole su
 authentication, RBAC boundaries, CRUD, persistence, analytics, activity logging, pagination
 and security headers — against a running server.
 
-It needs one account per role. Bootstrap the admin with `npm run create-admin`, create a
-member and a viewer from the admin portal, then pass their credentials in the environment
-(there are deliberately no built-in defaults):
+For a local run, provide one account per role. Bootstrap the admin with `npm run create-admin`,
+create a member and a viewer from the admin portal, then pass their credentials in the environment
+(there are deliberately no built-in defaults). GitHub Actions prepares disposable Pakistani
+verification accounts automatically against its temporary MongoDB service:
 
 ```bash
 npm run dev:server    # in one terminal
 
 # in another
 VERIFY_ADMIN_EMAIL=admin@example.com   VERIFY_ADMIN_PASSWORD='S3cure!Pass' \
-VERIFY_USER_EMAIL=member@company.com VERIFY_USER_PASSWORD='...' \
-VERIFY_VIEWER_EMAIL=viewer@company.com VERIFY_VIEWER_PASSWORD='...' \
+VERIFY_USER_EMAIL=member@example.com VERIFY_USER_PASSWORD='...' \
+VERIFY_VIEWER_EMAIL=viewer@example.com VERIFY_VIEWER_PASSWORD='...' \
 npm run verify
 ```
 
