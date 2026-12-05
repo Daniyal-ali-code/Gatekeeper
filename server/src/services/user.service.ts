@@ -125,7 +125,7 @@ export async function updateUser(
   if (input.location !== undefined) user.location = input.location;
   if (input.password !== undefined) {
     user.password = input.password;
-    user.tokenVersion += 1;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
   }
 
   await user.save();
