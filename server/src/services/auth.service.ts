@@ -19,7 +19,7 @@ export interface AuthResult {
 }
 
 function issueToken(user: IUser): string {
-  return signAccessToken({ sub: user._id.toString(), role: user.role, email: user.email });
+  return signAccessToken({ sub: user._id.toString(), role: user.role, email: user.email, ver: user.tokenVersion ?? 0 });
 }
 
 export async function register(input: RegisterInput, req: Request): Promise<AuthResult> {
@@ -54,7 +54,7 @@ export async function register(input: RegisterInput, req: Request): Promise<Auth
 }
 
 export async function login(input: LoginInput, req: Request): Promise<AuthResult> {
-  const user = await User.findOne({ email: input.email }).select('+password');
+  const user = await User.findOne({ email: input.email }).select('+password +tokenVersion');
 
   // Identical message for "no such user" and "wrong password" so the endpoint
   // cannot be used to enumerate which email addresses are registered.
@@ -142,7 +142,8 @@ export async function changePassword(
     ]);
   }
 
-  user.password = input.newPassword; // Re-hashed + stamped by the pre-save hook.
+  user.password = input.newPassword; // Re-hashed by the pre-save hook.
+  user.tokenVersion += 1; // Revoke every session issued before this password change.
   await user.save();
 
   await recordActivity({
@@ -200,13 +201,14 @@ export async function resetPassword(input: ResetPasswordInput, req: Request): Pr
   const user = await User.findOne({
     resetPasswordToken: hashedToken,
     resetPasswordExpires: { $gt: new Date() },
-  }).select('+password +resetPasswordToken +resetPasswordExpires');
+  }).select('+password +resetPasswordToken +resetPasswordExpires +tokenVersion');
 
   if (!user) {
     throw ApiError.badRequest('This password reset link is invalid or has expired.');
   }
 
   user.password = input.password;
+  user.tokenVersion += 1; // Revoke every session issued before the reset.
   user.resetPasswordToken = null;
   user.resetPasswordExpires = null;
   await user.save();
