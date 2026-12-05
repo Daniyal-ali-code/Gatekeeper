@@ -16,6 +16,7 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   avatar?: string | null;
+  location?: string;
   status: UserStatus;
   lastLogin?: Date | null;
   passwordChangedAt?: Date | null;
@@ -65,6 +66,12 @@ const userSchema = new Schema<IUser, IUserModel>(
       type: String,
       default: null,
       trim: true,
+    },
+    location: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [120, 'Location must be at most 120 characters'],
     },
     status: {
       type: String,
