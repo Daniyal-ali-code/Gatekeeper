@@ -28,6 +28,8 @@ homepage contains a clearly labelled illustrative preview; it is not presented a
 - [Security](#security)
 - [Deployment](#deployment)
 - [Verification](#verification)
+- [Assignment compliance](docs/ASSIGNMENT-COMPLIANCE.md)
+- [Screenshot evidence](docs/screenshots/README.md)
 
 ---
 
@@ -60,6 +62,10 @@ homepage contains a clearly labelled illustrative preview; it is not presented a
    Settings
    Profile
 ```
+
+**Assignment evidence:** the implementation-to-requirements checklist is in
+[docs/ASSIGNMENT-COMPLIANCE.md](docs/ASSIGNMENT-COMPLIANCE.md). Real application screenshots
+must be captured from a running instance; see [docs/screenshots/README.md](docs/screenshots/README.md).
 
 The most important architectural rule: **the server is the only place an authorisation
 decision is made.** Frontend route guards exist purely so users are not shown screens they
