@@ -63,6 +63,11 @@ The verification seeder is opt-in, requires `VERIFY_SEED=true`, and refuses to r
   messages.
 - The repository is not a deployed hosted service. A live deployment and production secrets
   are separate setup tasks.
+- A full `npm audit` currently reports five moderate advisories in the frontend's
+  development-only ESLint 8 dependency chain (`file-entry-cache` / `flat-cache` / `rimraf` /
+  `glob`). CI audits runtime dependencies with `npm audit --omit=dev`; the development lint
+  toolchain still needs a deliberate ESLint major-version migration. Do not apply
+  `npm audit fix --force` blindly because it upgrades ESLint across a breaking major version.
 - Actual screenshots of the running application are not included yet. Add genuine screenshots
   before treating the screenshot deliverable as complete.
 - The assignment does not require an enterprise identity provider, SSO, MFA, SCIM or a
