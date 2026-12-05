@@ -13,7 +13,6 @@ export interface RegisterPayload extends Credentials {
 
 export interface AuthPayload {
   user: User;
-  token: string;
 }
 
 export const authService = {
