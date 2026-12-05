@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { authService, type Credentials, type RegisterPayload } from '@/services/auth.service';
-import { setUnauthorizedHandler, tokenStorage } from '@/services/api';
+import { setUnauthorizedHandler } from '@/services/api';
 import type { User, UserRole } from '@/types';
 
 interface AuthState {
@@ -34,7 +34,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ user, isAuthenticated: true });
     } catch {
       // No session, expired, or deactivated — all mean "signed out".
-      tokenStorage.clear();
       set({ user: null, isAuthenticated: false });
     } finally {
       set({ isInitializing: false });
@@ -43,7 +42,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   login: async (credentials) => {
     const { data } = await authService.login(credentials);
-    tokenStorage.set(data.token);
     set({ user: data.user, isAuthenticated: true, isInitializing: false });
     return data.user;
   },
@@ -68,7 +66,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setUser: (user) => set({ user, isAuthenticated: true }),
 
   clearSession: () => {
-    tokenStorage.clear();
     set({ user: null, isAuthenticated: false, isInitializing: false });
   },
 
