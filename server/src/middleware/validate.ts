@@ -1,11 +1,11 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { ZodError, type AnyZodObject, type ZodTypeAny } from 'zod';
+import { ZodError, type ZodType } from 'zod';
 import { ApiError, type FieldIssue } from '../utils/ApiError';
 
 export interface RequestSchemas {
-  body?: ZodTypeAny;
-  query?: AnyZodObject;
-  params?: AnyZodObject;
+  body?: ZodType;
+  query?: ZodType;
+  params?: ZodType;
 }
 
 function toFieldIssues(error: ZodError, section: string): FieldIssue[] {
