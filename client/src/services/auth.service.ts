@@ -8,7 +8,7 @@ export interface Credentials {
 
 export interface RegisterPayload extends Credentials {
   name: string;
-  confirmPassword?: string;
+  confirmPassword: string;
 }
 
 export interface AuthPayload {
@@ -40,7 +40,7 @@ export const authService = {
     });
   },
 
-  changePassword(payload: { currentPassword: string; newPassword: string; confirmPassword?: string }) {
+  changePassword(payload: { currentPassword: string; newPassword: string; confirmPassword: string }) {
     return requestWithMessage<null>({
       url: '/auth/change-password',
       method: 'POST',
@@ -58,7 +58,7 @@ export const authService = {
     });
   },
 
-  resetPassword(payload: { token: string; password: string; confirmPassword?: string }) {
+  resetPassword(payload: { token: string; password: string; confirmPassword: string }) {
     return requestWithMessage<null>({ url: '/auth/reset-password', method: 'POST', data: payload });
   },
 };
