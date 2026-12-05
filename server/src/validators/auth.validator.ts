@@ -38,7 +38,7 @@ export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required'),
     newPassword: passwordSchema,
-    confirmPassword: z.string().optional(),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
   .refine((data) => data.confirmPassword === data.newPassword, {
     message: 'Passwords do not match',
