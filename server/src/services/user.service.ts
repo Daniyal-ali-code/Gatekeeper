@@ -98,7 +98,7 @@ export async function updateUser(
   actor: AuthenticatedActor,
   req: Request,
 ): Promise<IUser> {
-  const user = await User.findById(id).select('+password');
+  const user = await User.findById(id).select('+password +tokenVersion');
   if (!user) throw ApiError.notFound('User not found.');
 
   if (input.email && input.email !== user.email) {
@@ -123,7 +123,10 @@ export async function updateUser(
   if (input.status !== undefined) user.status = input.status;
   if (input.avatar !== undefined) user.avatar = input.avatar || null;
   if (input.location !== undefined) user.location = input.location;
-  if (input.password !== undefined) user.password = input.password;
+  if (input.password !== undefined) {
+    user.password = input.password;
+    user.tokenVersion += 1;
+  }
 
   await user.save();
 
