@@ -1,0 +1,70 @@
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import cors, { type CorsOptions } from 'cors';
+import express, { type Application } from 'express';
+import mongoSanitize from 'express-mongo-sanitize';
+import helmet from 'helmet';
+import { env } from './config/env';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { apiLimiter } from './middleware/rateLimiter';
+import { requestLogger } from './middleware/requestLogger';
+import v1Routes from './routes/v1';
+
+export function createApp(): Application {
+  const app = express();
+
+  // Required for correct client IPs (activity logs) and rate limiting behind
+  // a reverse proxy / load balancer.
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // --- Security headers ----------------------------------------------------
+  app.use(
+    helmet({
+      // The API serves JSON only; CSP is enforced by the static host that
+      // serves the SPA. crossOriginResourcePolicy is relaxed so the separate
+      // client origin can read responses in development.
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
+
+  // --- CORS ----------------------------------------------------------------
+  const corsOptions: CorsOptions = {
+    origin(origin, callback) {
+      // Same-origin / server-to-server calls send no Origin header.
+      if (!origin) return callback(null, true);
+      if (env.corsOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error(`Origin ${origin} is not allowed by CORS policy`));
+    },
+    credentials: true, // Required for the httpOnly auth cookie.
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  };
+  app.use(cors(corsOptions));
+
+  // --- Body parsing --------------------------------------------------------
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+  app.use(cookieParser());
+
+  // Strip `$`/`.` operators from user input — blocks MongoDB operator injection.
+  app.use(mongoSanitize({ replaceWith: '_' }));
+
+  app.use(compression());
+  app.use(requestLogger);
+
+  // --- Liveness probe (outside the versioned API, unthrottled) -------------
+  app.get('/health', (_req, res) => {
+    res.json({ success: true, data: { status: 'ok', timestamp: new Date().toISOString() } });
+  });
+
+  // --- API v1 --------------------------------------------------------------
+  app.use(env.API_PREFIX, apiLimiter, v1Routes);
+
+  // --- 404 + centralized error handling (must be last) ---------------------
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
