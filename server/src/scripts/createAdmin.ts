@@ -100,7 +100,7 @@ async function run(): Promise<void> {
     existing.role = 'ADMIN';
     existing.status = 'ACTIVE';
     existing.password = input.password; // Re-hashed by the pre-save hook.
-    existing.tokenVersion += 1;
+    existing.tokenVersion = (existing.tokenVersion ?? 0) + 1;
     await existing.save();
 
     logger.info(`Existing account ${existing.email} promoted to ADMIN and password reset.`);
