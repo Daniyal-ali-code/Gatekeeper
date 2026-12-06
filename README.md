@@ -1,5 +1,7 @@
 # Gatekeeper — Secure Identity & Access Management
 
+**Live application:** [https://gatekeeper-mu-nine.vercel.app](https://gatekeeper-mu-nine.vercel.app) · [API health check](https://gatekeeper-mu-nine.vercel.app/health)
+
 A **MERN + TypeScript** application for managing users, roles and audit
 history. It ships a public marketing website, a complete authentication system, and three
 separate role-based portals — all backed by a real Express API and a real MongoDB database.
@@ -43,6 +45,21 @@ authorization, user management, protected dashboards and automated verification.
 - [Screenshot evidence](docs/screenshots/README.md)
 
 ---
+
+## Purpose
+
+Gatekeeper demonstrates how an application can authenticate users and enforce **role-based access control (RBAC)**. It provides a reusable foundation for systems where people need different levels of access: administrators manage accounts and system settings, standard users manage their own profiles, and viewers have read-only access to permitted information. The backend verifies permissions on protected API requests; hiding a page or button in the frontend is never treated as a security boundary.
+
+The project is an identity and access-management foundation, not a complete university, banking or business-management product. Its focus is secure sign-in, session handling, authorization, user administration and auditability.
+
+## Live deployment
+
+- **Application:** <https://gatekeeper-mu-nine.vercel.app>
+- **API health:** <https://gatekeeper-mu-nine.vercel.app/health>
+- **Hosting:** Vercel (frontend and Express API)
+- **Database:** MongoDB Atlas
+
+The deployed application uses the same-origin `/api/v1` API path. The health endpoint reports whether the API is running and connected to MongoDB. The production deployment uses environment variables configured in Vercel; do not commit production secrets or database credentials.
 
 ## Overview
 
@@ -550,6 +567,14 @@ Beyond role checks, the API refuses operations that would break the system:
 ---
 
 ## Deployment
+
+### Current live deployment (Vercel)
+
+The public instance is available at <https://gatekeeper-mu-nine.vercel.app>. The repository's `vercel.json` configures the client and server services, routes `/api/*` and `/health` to the Express backend, and rewrites frontend routes to the React application's `index.html` so paths such as `/login` and `/register` work on direct navigation. MongoDB Atlas is used for persistent data.
+
+To deploy your own instance, import this repository into Vercel and configure the required server environment variables from `server/.env.example` in the Vercel project settings. Use your own MongoDB connection string and a unique production `JWT_SECRET`. Never copy production secrets into the repository or README.
+
+### Alternative / separate-host deployment
 
 ### API (Render, Railway, Fly.io, a VM…)
 
