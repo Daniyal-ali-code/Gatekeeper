@@ -182,7 +182,7 @@ function PublicFooter() {
               {[
                 { Icon: Github, label: 'GitHub', href: 'https://github.com/Daniyal-ali-code' },
                 { Icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/daniyal-ali-code/' },
-                { Icon: Mail, label: 'Email', href: 'mailto:daniyalaliwork24@gmail.com' },
+                { Icon: Mail, label: 'Email', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=daniyalaliwork24%40gmail.com' },
               ].map(({ Icon, label, href }) => (
                 <a
                   key={label}
