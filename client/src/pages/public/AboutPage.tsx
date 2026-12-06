@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Database, Fingerprint, ShieldCheck, Workflow } from 'lucide-react';
+import { ArrowRight, Database, Fingerprint, Mail, ShieldCheck, Workflow } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -70,6 +70,10 @@ export default function AboutPage() {
               <a className="underline underline-offset-4 hover:text-foreground" href="https://github.com/Daniyal-ali-code/Gatekeeper" target="_blank" rel="noreferrer">GitHub repository</a>
               {' · '}
               <a className="underline underline-offset-4 hover:text-foreground" href="https://www.linkedin.com/in/daniyal-ali-code/" target="_blank" rel="noreferrer">LinkedIn</a>
+              {' · '}
+              <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href="mailto:daniyalaliwork24@gmail.com">
+                <Mail className="size-3.5" aria-hidden /> Email
+              </a>
             </p>
           </div>
         </div>
