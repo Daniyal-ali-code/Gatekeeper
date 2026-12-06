@@ -2,7 +2,7 @@
   "name": "gatekeeper",
   "version": "1.0.0",
   "private": true,
-  "description": "Secure MERN and TypeScript identity and access management platform with role-based access control.",
+  "description": "Gatekeeper identity and access management platform, developed and maintained by Daniyal Ali.",
   "workspaces": [
     "server",
     "client"
@@ -24,5 +24,10 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "author": {
+    "name": "Daniyal Ali",
+    "email": "daniyalaliwork24@gmail.com",
+    "url": "https://github.com/Daniyal-ali-code"
   }
 }
