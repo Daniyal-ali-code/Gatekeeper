@@ -7,6 +7,21 @@ separate role-based portals — all backed by a real Express API and a real Mong
 The authenticated admin, user and viewer dashboards load their figures from MongoDB. The public
 homepage contains a clearly labelled illustrative preview; it is not presented as live account data.
 
+## Project ownership and attribution
+
+**Current project creator, developer and maintainer: Daniyal Ali**
+
+This repository contains the current Gatekeeper implementation, developed and maintained by
+Daniyal Ali. The work builds on an existing codebase used with the original author's permission;
+the current implementation has been substantially adapted, extended, tested and documented.
+
+- GitHub: <https://github.com/Daniyal-ali-code>
+- Project repository: <https://github.com/Daniyal-ali-code/Gatekeeper>
+- LinkedIn: <https://www.linkedin.com/in/daniyal-ali-code/>
+
+The attribution identifies responsibility for the current project and its development. It does
+not claim that every component or line of code originated with the current maintainer.
+
 ---
 
 ## Table of contents
