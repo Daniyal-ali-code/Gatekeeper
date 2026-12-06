@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowRight, Github, Linkedin, Menu, Twitter, X } from 'lucide-react';
+import { ArrowRight, Github, Linkedin, Menu, X } from 'lucide-react';
 import { Logo } from '@/components/common/Logo';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
@@ -180,13 +180,14 @@ function PublicFooter() {
             </p>
             <div className="mt-6 flex gap-2">
               {[
-                { Icon: Twitter, label: 'Twitter' },
-                { Icon: Github, label: 'GitHub' },
-                { Icon: Linkedin, label: 'LinkedIn' },
-              ].map(({ Icon, label }) => (
+                { Icon: Github, label: 'GitHub', href: 'https://github.com/Daniyal-ali-code' },
+                { Icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/daniyal-ali-code/' },
+              ].map(({ Icon, label, href }) => (
                 <a
                   key={label}
-                  href="#"
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={label}
                   className="flex size-9 items-center justify-center rounded-lg border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
@@ -216,17 +217,14 @@ function PublicFooter() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t pt-6 text-sm text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Gatekeeper. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Gatekeeper. Built and maintained by Daniyal Ali.</p>
           <div className="flex gap-6">
-            <a href="#" className="transition-colors hover:text-foreground">
-              Privacy
+            <a href="https://github.com/Daniyal-ali-code/Gatekeeper" target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">
+              Source code
             </a>
-            <a href="#" className="transition-colors hover:text-foreground">
-              Terms
-            </a>
-            <a href="#" className="transition-colors hover:text-foreground">
-              Status
-            </a>
+            <Link to="/about" className="transition-colors hover:text-foreground">
+              Project details
+            </Link>
           </div>
         </div>
       </div>
