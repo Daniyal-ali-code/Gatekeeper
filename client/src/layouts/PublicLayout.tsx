@@ -175,8 +175,8 @@ function PublicFooter() {
           <div className="lg:col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-              A production-grade user administration platform with role-based access control,
-              live analytics and a complete audit trail.
+              A full-stack identity and access management application with role-based permissions,
+              database-backed dashboards and activity history.
             </p>
             <div className="mt-6 flex gap-2">
               {[
