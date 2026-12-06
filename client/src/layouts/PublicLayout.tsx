@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowRight, Github, Linkedin, Menu, X } from 'lucide-react';
+import { ArrowRight, Github, Linkedin, Mail, Menu, X } from 'lucide-react';
 import { Logo } from '@/components/common/Logo';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
@@ -182,6 +182,7 @@ function PublicFooter() {
               {[
                 { Icon: Github, label: 'GitHub', href: 'https://github.com/Daniyal-ali-code' },
                 { Icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/daniyal-ali-code/' },
+                { Icon: Mail, label: 'Email', href: 'mailto:daniyalaliwork24@gmail.com' },
               ].map(({ Icon, label, href }) => (
                 <a
                   key={label}
