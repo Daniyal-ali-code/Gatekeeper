@@ -51,7 +51,7 @@ export default function AboutPage() {
               Gatekeeper is a self-hosted MERN and TypeScript application for managing user
               accounts, role permissions and activity history. It demonstrates how a React
               interface can work with an Express API that enforces access rules on the server.
-              The current Gatekeeper implementation is created, developed and maintained by Daniyal Ali. It builds on an existing codebase used with the original author's permission and has been substantially adapted and extended for this project.
+              Gatekeeper was created and developed by Daniyal Ali.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild>
