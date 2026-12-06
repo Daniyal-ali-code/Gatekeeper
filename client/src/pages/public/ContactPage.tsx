@@ -1,16 +1,37 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, Mail, MessageSquare, Settings2 } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { Mail, MessageSquare, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { usePublicSettingsQuery } from '@/hooks/useSettings';
+
+const CONTACT_EMAIL = 'daniyalaliwork24@gmail.com';
 
 export default function ContactPage() {
   useDocumentTitle('Contact');
-  const { data: settings } = usePublicSettingsQuery();
-  const supportEmail = settings?.supportEmail?.trim();
-  const hasConfiguredEmail = Boolean(supportEmail && !supportEmail.toLowerCase().endsWith('.test') && supportEmail.toLowerCase() !== 'support@example.com');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const subject = String(formData.get('subject') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+
+    const body = [
+      `Name: ${name}`,
+      `Reply email: ${email}`,
+      '',
+      message,
+    ].join('\\n');
+
+    window.location.href =
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
 
   return (
     <>
@@ -20,66 +41,82 @@ export default function ContactPage() {
           <div className="mx-auto max-w-3xl text-center">
             <Badge variant="indigo" className="mb-6">
               <MessageSquare className="size-3.5" aria-hidden />
-              Project contact
+              Get in touch
             </Badge>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Contact and support
+              Contact the developer
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Gatekeeper is a self-hosted project. It does not include a hosted support team or a
-              message-delivery backend, so this page only displays a support address when one has
-              been configured by an administrator.
+              Questions about Gatekeeper, its implementation or a potential collaboration? Send a
+              message using the form or contact me directly by email.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="container py-20">
-        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          <Card>
-            <CardContent className="p-6">
+      <section className="container py-16 lg:py-20">
+        <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
+          <Card className="lg:col-span-2">
+            <CardContent className="p-6 sm:p-8">
               <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Mail className="size-5" aria-hidden />
               </span>
-              <h2 className="mt-5 font-semibold">Support email</h2>
-              {hasConfiguredEmail ? (
-                <>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Use the configured address to contact the team responsible for this deployment.
-                  </p>
-                  <a
-                    className="mt-4 inline-block font-medium text-primary underline-offset-4 hover:underline"
-                    href={`mailto:${supportEmail}`}
-                  >
-                    {supportEmail}
-                  </a>
-                </>
-              ) : (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  No support address has been configured. Set a real address in Admin → Settings
-                  before publishing this deployment.
-                </p>
-              )}
+              <h2 className="mt-5 text-lg font-semibold">Email</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Contact Daniyal Ali directly about the Gatekeeper project.
+              </p>
+              <a
+                className="mt-4 inline-block break-all font-medium text-primary underline-offset-4 hover:underline"
+                href={`mailto:${CONTACT_EMAIL}`}
+              >
+                {CONTACT_EMAIL}
+              </a>
+              <p className="mt-8 border-t pt-5 text-sm leading-relaxed text-muted-foreground">
+                Project creator and developer: <span className="font-medium text-foreground">Daniyal Ali</span>
+              </p>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="p-6">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Settings2 className="size-5" aria-hidden />
-              </span>
-              <h2 className="mt-5 font-semibold">Contact form delivery</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                No contact form is shown because the project does not currently connect submissions
-                to an email provider or CRM. This avoids reporting messages as sent when no
-                delivery service is configured.
+          <Card className="lg:col-span-3">
+            <CardContent className="p-6 sm:p-8">
+              <h2 className="text-lg font-semibold">Send a message</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Complete the fields below. Your default email application will open with the
+                message prepared for you to review and send.
               </p>
-              <Button asChild variant="outline" className="mt-5">
-                <Link to="/features">
-                  Review project features
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
+
+              <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="contact-name">Your name</Label>
+                    <Input id="contact-name" name="name" placeholder="Your name" autoComplete="name" required maxLength={100} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="contact-email">Your email</Label>
+                    <Input id="contact-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required maxLength={254} />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="contact-subject">Subject</Label>
+                  <Input id="contact-subject" name="subject" placeholder="What would you like to discuss?" required maxLength={150} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="contact-message">Message</Label>
+                  <Textarea id="contact-message" name="message" placeholder="Write your message..." required minLength={10} maxLength={5000} rows={6} />
+                </div>
+
+                <Button type="submit" className="w-full sm:w-auto">
+                  <Send className="size-4" aria-hidden />
+                  Open email to send
+                </Button>
+              </form>
+
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                This form does not submit data to a Gatekeeper server or store messages. It opens
+                your email application; the message is sent only if you choose to send it there.
+              </p>
             </CardContent>
           </Card>
         </div>
