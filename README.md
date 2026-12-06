@@ -227,7 +227,7 @@ cp server/.env.example server/.env      # Windows: copy server\.env.example serv
 cp client/.env.example client/.env
 
 # 4. Create the first administrator (self-registration can never grant ADMIN)
-npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
+npm run create-admin -- --name "Your Name" --email admin@example.com --password "YOUR_UNIQUE_STRONG_PASSWORD"
 
 # 5. Start both the API and the web client
 npm run dev
@@ -338,16 +338,16 @@ escalation should never be self-service. So a brand-new database needs one admin
 from the command line:
 
 ```bash
-npm run create-admin -- --name "Muhammad Ahmed" --email admin@example.com --password 'S3cure!Pass'
+npm run create-admin -- --name "Your Name" --email admin@example.com --password "YOUR_UNIQUE_STRONG_PASSWORD"
 ```
 
 To keep the password out of your shell history, put it in `server/.env` instead and run the
 command with no arguments:
 
 ```
-ADMIN_NAME=Muhammad Ahmed
+ADMIN_NAME=Your Name
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=S3cure!Pass
+ADMIN_PASSWORD=YOUR_UNIQUE_STRONG_PASSWORD
 ```
 
 ```bash
@@ -610,7 +610,7 @@ verification accounts automatically against its temporary MongoDB service:
 npm run dev:server    # in one terminal
 
 # in another
-VERIFY_ADMIN_EMAIL=admin@example.com   VERIFY_ADMIN_PASSWORD='S3cure!Pass' \
+VERIFY_ADMIN_EMAIL=admin@example.com   VERIFY_ADMIN_PASSWORD='YOUR_ADMIN_PASSWORD' \
 VERIFY_USER_EMAIL=member@example.com VERIFY_USER_PASSWORD='...' \
 VERIFY_VIEWER_EMAIL=viewer@example.com VERIFY_VIEWER_PASSWORD='...' \
 npm run verify
