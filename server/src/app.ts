@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import mongoSanitize from 'express-mongo-sanitize';
 import helmet from 'helmet';
 import { env } from './config/env';
+import { connectDatabase } from './config/database';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimiter';
 import { requestLogger } from './middleware/requestLogger';
@@ -95,3 +96,25 @@ export function createApp(beforeRoutes: RequestHandler[] = []): Application {
 
   return app;
 }
+
+// Vercel detects src/app.ts as the Express entry point, so export the
+// serverless Express application as the module's default export.
+let connectionPromise: Promise<typeof mongoose> | undefined;
+
+const connectBeforeRequest: RequestHandler = (_req, _res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    next();
+    return;
+  }
+
+  connectionPromise ??= connectDatabase().catch((error: unknown) => {
+    connectionPromise = undefined;
+    throw error;
+  });
+
+  void connectionPromise.then(() => next()).catch(next);
+};
+
+const vercelApp = createApp([connectBeforeRequest]);
+
+export default vercelApp;
