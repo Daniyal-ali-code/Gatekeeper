@@ -32,7 +32,7 @@ export function Logo({ to = '/', compact = false, className }: LogoProps) {
           />
         </svg>
       </span>
-      {!compact && <span className="text-lg">Nexus</span>}
+      {!compact && <span className="text-lg">Gatekeeper</span>}
     </Link>
   );
 }
