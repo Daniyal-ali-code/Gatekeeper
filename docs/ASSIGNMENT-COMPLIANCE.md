@@ -1,80 +1,117 @@
-# Assignment 4 — Requirements and Evidence Checklist
+# Assignment 4 — Secure Authentication and Role-Based Access Control
 
-This document maps the Full Stack Development Assignment 4 requirements shared for Gatekeeper
-to the current implementation. If the instructor's original handout contains additional wording,
-formatting rules or deliverables, that handout remains authoritative.
+This checklist maps the instructor-provided Assignment 4 brief to the current Gatekeeper
+implementation. The brief is authoritative; this document is an evidence index, not a substitute
+for demonstrating the application.
 
-## Mandatory requirements
+## 1. Functional requirements
 
-| Assignment requirement | Implementation | Evidence / verification |
+| Requirement from the brief | Gatekeeper implementation | Evidence |
 |---|---|---|
-| User registration with name, email, password and confirmation | Implemented in the React registration form and Express registration endpoint | `client/src/pages/auth/RegisterPage.tsx`, `server/src/validators/auth.validator.ts` |
-| Reject duplicate email addresses | Server checks for an existing account and returns a conflict response | `server/src/services/auth.service.ts` |
-| Hash passwords before storing them | Mongoose pre-save hook hashes passwords with bcryptjs (12 rounds) | `server/src/models/User.ts` |
-| User login with credentials | Express login endpoint verifies the submitted password against the stored hash | `server/src/services/auth.service.ts` |
-| JWT-based authenticated sessions | Signed JWT is stored in an httpOnly cookie; it is not returned to browser JavaScript | `server/src/utils/jwt.ts`, `server/src/middleware/authenticate.ts` |
-| Express backend with MongoDB/Mongoose | API routes, controllers, services and Mongoose models use MongoDB persistence | `server/src/` |
-| Environment-based configuration | Database URI, JWT settings, CORS origins and rate limits are configured through environment variables | `server/src/config/env.ts`, `server/.env.example` |
-| Authentication and role middleware | Every protected API route authenticates the session and applies server-side role checks | `server/src/middleware/authenticate.ts`, `server/src/middleware/authorize.ts` |
-| Administrator can list and view users | Admin user directory and user detail endpoint | `client/src/pages/admin/AdminUsersPage.tsx`, `server/src/routes/v1/user.routes.ts` |
-| Administrator can create, update and delete users | Admin-only CRUD endpoints and UI actions | `server/src/services/user.service.ts`, `client/src/components/users/UserFormDialog.tsx` |
-| Regular user can update their own profile | Authenticated profile endpoint updates only the signed-in user's record | `server/src/controllers/auth.controller.ts`, `server/src/services/auth.service.ts` |
-| Permissions are enforced by the backend | API middleware rejects requests from unauthorised roles even if the UI is bypassed | `server/src/routes/v1/`, `scripts/verify-api.mjs` |
-| Protected React routes | Role-specific route guards redirect signed-out users and block the wrong role | `client/src/routes/guards.tsx`, `client/src/routes/index.tsx` |
-| Logout and invalid-token handling | Logout clears the cookie; missing, invalid, expired and revoked sessions are rejected | `server/src/middleware/authenticate.ts`, `server/src/controllers/auth.controller.ts` |
-| Loading and error handling | Protected pages use loading skeletons, empty states, retry states and error feedback | `client/src/components/common/` |
-| README and MongoDB setup instructions | Installation, environment variables, database options, bootstrap admin and API details are documented | `README.md` |
-| Source code and screenshots | Source is in this repository. Real screenshots still need to be captured from a running instance and added to `docs/screenshots/`. | `docs/screenshots/README.md` |
+| Signup: full name, email, password and confirmation | React registration form with client validation; Express/Zod validates the request again | `client/src/pages/auth/RegisterPage.tsx`, `server/src/validators/auth.validator.ts` |
+| Duplicate email rejection | Server checks the email and returns a conflict response | `server/src/services/auth.service.ts` |
+| Password hashing with bcrypt | Mongoose pre-save hook hashes passwords with bcryptjs (bcrypt-compatible implementation), 12 rounds; plaintext passwords are not stored | `server/src/models/User.ts` |
+| Signup REST API and success/error feedback | Versioned registration endpoint and structured client feedback | `server/src/routes/v1/auth.routes.ts`, `client/src/pages/auth/RegisterPage.tsx` |
+| Users cannot assign themselves Admin | Public registration uses the configured default non-admin role; Admin creation is a separate CLI operation | `server/src/services/auth.service.ts`, `server/src/scripts/createAdmin.ts` |
+| Login with email/password | Backend compares submitted password with stored bcrypt hash | `server/src/services/auth.service.ts` |
+| JWT generation and secure protected requests | Backend signs JWTs and sets an httpOnly cookie; Axios sends credentialed requests. The JWT is not exposed to browser JavaScript/localStorage | `server/src/utils/jwt.ts`, `server/src/controllers/auth.controller.ts`, `client/src/services/api.ts` |
+| Role-based post-login routing | Authenticated users are routed to their role home; Admin and User have separate dashboards | `client/src/lib/constants.ts`, `client/src/routes/index.tsx` |
+| Express REST API and MongoDB/Mongoose | Versioned Express routes, controllers, services and Mongoose models persist data in MongoDB | `server/src/routes/v1/`, `server/src/models/` |
+| Environment-based MongoDB and JWT configuration | Database URI and JWT secret are read from validated environment configuration | `server/src/config/env.ts`, `server/.env.example` |
+| Authentication and role middleware | Protected routes authenticate the cookie JWT and apply backend role/ownership checks | `server/src/middleware/authenticate.ts`, `server/src/middleware/authorize.ts` |
+| Admin: list and view users | Admin user directory, paginated API and user detail page | `client/src/pages/admin/AdminUsersPage.tsx`, `server/src/routes/v1/user.routes.ts` |
+| Admin: update and delete users | Admin-only update and delete endpoints with UI confirmation for destructive actions | `server/src/services/user.service.ts`, `client/src/pages/admin/` |
+| Normal User: view and update own profile | Authenticated profile endpoint derives the target user from the session, not a client-supplied user ID | `server/src/services/auth.service.ts`, `client/src/pages/shared/ProfilePage.tsx` |
+| Frontend protected routes | React Router guards protect Admin, User and Viewer portals; Admin is also permitted to open the User portal | `client/src/routes/guards.tsx`, `client/src/routes/index.tsx` |
+| Backend permission enforcement | API middleware independently denies unauthorised roles; hiding a frontend page is not relied on for security | `server/src/routes/v1/`, `scripts/verify-api.mjs` |
+| Logout and invalid/expired JWT handling | Logout clears the cookie; missing, invalid, expired and revoked tokens are rejected | `server/src/middleware/authenticate.ts`, `server/src/controllers/auth.controller.ts` |
+| Axios/Fetch integration, MongoDB data, loading and messages | Axios API client, query hooks, loading/error/empty states and toast feedback | `client/src/services/`, `client/src/components/common/` |
+| README and run instructions | Setup, MongoDB, environment, admin bootstrap, development and verification commands documented | `README.md` |
 
-## Additional implementation
+## 2. Required role matrix
 
-The project also includes a read-only Viewer role, profile city/area field, activity history,
-analytics, pagination, filtering, role/status management, settings, password-change and
-password-reset flows, security headers, request validation, rate limiting and audit events.
+| Permission | Admin | Normal User |
+|---|---:|---:|
+| Login | Yes | Yes |
+| Access own dashboard | Yes | Yes |
+| View all users | Yes | No |
+| Delete users | Yes | No |
+| Update own profile | Yes | Yes |
+| Access Admin dashboard | Yes | No |
+| Access User dashboard | Yes | Yes |
 
-Pakistani example locations used in the interface and verification fixtures include
-Gulshan-e-Iqbal (Karachi), Johar Town (Lahore), DHA Phase 6 (Karachi), Clifton (Karachi)
-and F-10 (Islamabad). These are examples only; the location field accepts free text and does
-not claim to validate or geocode addresses.
+The application additionally provides a read-only Viewer role. This is an optional extension;
+it does not replace either required role. The Viewer can read the user directory but cannot
+perform administrative mutations. Admin is explicitly allowed through the User dashboard route,
+as stated in the assignment's role matrix.
 
-## Verification
+## 3. API route mapping
 
-GitHub Actions runs:
+The API uses the `/api/v1` version prefix, so its route paths differ from the brief's illustrative
+unversioned examples while providing the same functionality.
 
-1. Dependency installation.
-2. API verification script syntax check.
-3. Server and client TypeScript checks.
-4. Production builds for both workspaces.
-5. Frontend lint.
-6. A disposable MongoDB-backed API run using fictional test accounts.
-7. Authentication, registration, duplicate-email, password hashing/validation, cookie
-   handling, role boundaries, user CRUD, profile updates, persistence, password flows,
-   analytics, activity logging, settings, logout and security checks.
+| Function | Gatekeeper endpoint | Access |
+|---|---|---|
+| Register | `POST /api/v1/auth/register` | Public |
+| Login | `POST /api/v1/auth/login` | Public |
+| Current profile | `GET /api/v1/auth/me` | Authenticated |
+| Update own profile | `PATCH /api/v1/auth/profile` | Authenticated |
+| List users | `GET /api/v1/users` | Admin (Viewer read-only extension) |
+| View user | `GET /api/v1/users/:id` | Admin; User may read own record |
+| Update user | `PATCH /api/v1/users/:id` | Admin |
+| Delete user | `DELETE /api/v1/users/:id` | Admin |
+| Logout | `POST /api/v1/auth/logout` | Authenticated |
 
-The verification seeder is opt-in, requires `VERIFY_SEED=true`, and refuses to run when
-`NODE_ENV=production`. Its credentials are test-only and must never be reused for deployment.
+## 4. Automated verification evidence
 
-## Known limitations — do not misrepresent these
+The latest GitHub Actions run on `main` completed successfully:
+https://github.com/Daniyal-ali-code/Gatekeeper/actions/runs/47572208729
 
-- Password-reset email delivery is not configured. In development, the reset token is returned
-  so the flow can be tested. In production, a mail provider integration is required before
-  password-reset links can actually be delivered.
-- No contact-form delivery service is configured; the interface does not pretend to send
-  messages.
-- The repository is not a deployed hosted service. A live deployment and production secrets
-  are separate setup tasks.
-- A full `npm audit` currently reports five moderate advisories in the frontend's
-  development-only ESLint 8 dependency chain (`file-entry-cache` / `flat-cache` / `rimraf` /
-  `glob`). CI audits runtime dependencies with `npm audit --omit=dev`; the development lint
-  toolchain still needs a deliberate ESLint major-version migration. Do not apply
-  `npm audit fix --force` blindly because it upgrades ESLint across a breaking major version.
-- Actual screenshots of the running application are not included yet. Add genuine screenshots
-  before treating the screenshot deliverable as complete.
-- The assignment does not require an enterprise identity provider, SSO, MFA, SCIM or a
-  commercial support operation; Gatekeeper does not claim to provide those services.
+That run passed dependency installation, production dependency audit, API-script syntax check,
+server/client TypeScript checks, both production builds, frontend lint, MongoDB-backed test
+account seeding, API startup/health check, and the authentication/RBAC/CRUD/security API suite.
 
-## Final submission status
+The verification script exercises registration, default USER role, duplicate email, weak-password
+validation, password hashing/validation, cookie-only token handling, Admin/User/Viewer permission
+boundaries, own-record access, Admin user CRUD, profile changes, session revocation, logout and
+additional API security behaviour. CI uses a disposable MongoDB service and fictional accounts.
 
-The required application flows are implemented in source and are covered by automated checks.
-The submission is **not fully packaged until genuine screenshots have been captured and reviewed**
-and the instructor's original handout has been checked for any additional course-specific items.
+## 5. Submission deliverables and remaining manual evidence
+
+| Submission item | Status |
+|---|---|
+| Complete React frontend source | In repository |
+| Complete Node.js/Express backend source | In repository |
+| MongoDB implementation and User model | In repository; MongoDB-backed CI verification passed |
+| README setup/run instructions | In repository |
+| Signup and login screenshots | **Still need genuine screenshots** |
+| Admin and Normal User dashboard screenshots | **Still need genuine screenshots** |
+| Role-restriction screenshots | **Still need genuine screenshots** |
+
+Screenshots must be captured from the actual running application. Do not use mockups or fabricated
+browser screenshots. See [the screenshot capture guide](screenshots/README.md). Never include
+passwords, cookies, JWTs, database URIs or environment files in screenshots.
+
+## 6. Known limitations and notes
+
+- Password-reset email delivery is not configured. Development supports testing the reset flow;
+  production email delivery requires a mail provider. Password reset email delivery is not a
+  mandatory requirement in this assignment.
+- The contact form has no delivery provider; it does not claim to send messages. This is outside
+  the assignment requirements.
+- The project is not deployed as a hosted service; deployment is not required by the brief.
+- A full development-dependency audit has previously reported moderate advisories in the ESLint 8
+  toolchain. The current CI production-dependency audit passes. Do not run `npm audit fix --force`
+  without reviewing the breaking ESLint major-version changes.
+- Profile city/area is an optional free-text extension. It is not geocoded or validated against
+  Pakistani administrative boundaries.
+- The brief header says **Total Marks: 3**, while its marking table allocates **2 marks to each of
+  five criteria (10 marks total)**. Confirm the intended grading total with the instructor if
+  this affects the submission.
+
+## 7. Submission status
+
+The core application requirements are implemented and the latest automated MongoDB-backed CI
+verification passed. The repository is **not yet fully submission-packaged** until the required
+real screenshots have been captured, checked for sensitive information and committed to
+`docs/screenshots/`.
