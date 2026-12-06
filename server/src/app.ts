@@ -1,7 +1,7 @@
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors, { type CorsOptions } from 'cors';
-import express, { type Application } from 'express';
+import express, { type Application, type RequestHandler } from 'express';
 import mongoose from 'mongoose';
 import mongoSanitize from 'express-mongo-sanitize';
 import helmet from 'helmet';
@@ -11,7 +11,7 @@ import { apiLimiter } from './middleware/rateLimiter';
 import { requestLogger } from './middleware/requestLogger';
 import v1Routes from './routes/v1';
 
-export function createApp(): Application {
+export function createApp(beforeRoutes: RequestHandler[] = []): Application {
   const app = express();
 
   // Required for correct client IPs (activity logs) and rate limiting behind
@@ -70,6 +70,9 @@ export function createApp(): Application {
 
   app.use(compression());
   app.use(requestLogger);
+
+  // Optional middleware that must run before health checks and API routes.
+  if (beforeRoutes.length > 0) app.use(...beforeRoutes);
 
   // --- Liveness probe (outside the versioned API, unthrottled) -------------
   app.get('/health', (_req, res) => {
