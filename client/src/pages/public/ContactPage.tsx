@@ -29,8 +29,13 @@ export default function ContactPage() {
       message,
     ].join('\\n');
 
-    window.location.href =
-      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const composeUrl = new URL('https://mail.google.com/mail/');
+    composeUrl.searchParams.set('view', 'cm');
+    composeUrl.searchParams.set('fs', '1');
+    composeUrl.searchParams.set('to', CONTACT_EMAIL);
+    composeUrl.searchParams.set('su', subject);
+    composeUrl.searchParams.set('body', body);
+    window.open(composeUrl.toString(), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -67,7 +72,9 @@ export default function ContactPage() {
               </p>
               <a
                 className="mt-4 inline-block break-all font-medium text-primary underline-offset-4 hover:underline"
-                href={`mailto:${CONTACT_EMAIL}`}
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=daniyalaliwork24%40gmail.com"
+                target="_blank"
+                rel="noreferrer"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -81,8 +88,8 @@ export default function ContactPage() {
             <CardContent className="p-6 sm:p-8">
               <h2 className="text-lg font-semibold">Send a message</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Complete the fields below. Your default email application will open with the
-                message prepared for you to review and send.
+                Complete the fields below. Gmail will open a pre-filled draft for you to review
+                and send.
               </p>
 
               <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
@@ -114,8 +121,8 @@ export default function ContactPage() {
               </form>
 
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                This form does not submit data to a Gatekeeper server or store messages. It opens
-                your email application; the message is sent only if you choose to send it there.
+                This form opens a pre-filled Gmail draft; it does not send or store messages
+                through the Gatekeeper server. You must review and send the draft yourself.
               </p>
             </CardContent>
           </Card>
